@@ -13,6 +13,7 @@ Files written:
   cov/*.jsonl             random-play rows incl. rejected actions                 (S0, checked in S9)
   arith_vectors.json      tdiv / bp / isqrt / clamp vectors                       (S1)
   splitmix_vectors.json   bounded() and shuffle12() vectors                       (S1)
+  formula_vectors.json    pure formula vectors per preset                         (S3)
 """
 import argparse
 import dataclasses
@@ -36,6 +37,8 @@ from randplay import RandomPlayer  # noqa: E402
 from report import bottom_decile_mean, score_stats  # noqa: E402
 from rng import SplitMix64, shuffle12  # noqa: E402
 from engine import reduce  # noqa: E402
+from formulas import (doj_p, fund, lobby_di, monopoly_excess, pr_amount, quash_amount,  # noqa: E402
+                      seat_price)
 from state import canonical_json, new_game, state_hash  # noqa: E402
 
 PRESETS = (("DEFAULT", DEFAULT), ("SPEC_V2", SPEC_V2))
@@ -170,6 +173,36 @@ def make_splitmix_vectors(out):
           dumps({"next": nexts, "bounded": bounded, "shuffle12": shuffles}) + "\n")
 
 
+def make_formula_vectors(out):
+    """S3: pure formula vectors, per preset. Rows are [inputs..., expected]; None = absent (quash)."""
+    s_ctrl = [-10000, -1, 0, 1000, 3999, 4000, 4001, 4099, 4100, 4101, 4199, 4200, 5000, 6000, 7500, 9999, 10000,
+              12000, 100000]
+    lobby_x = [0, 1, 99, 1000, 4000, 9999, 10000, 15000, 20000, 100000, 1000000, 10 ** 9]
+    heats = [-5, 0, 5, 49, 50, 51, 100]
+    doj_heats = [-20, 0, 10, 59, 60, 61, 62, 69, 70, 75, 85, 93, 94, 99, 100, 150, 200, 10 ** 6]
+    pbs = [-36000, -1, 0, 1, 2, 3, 4, 5, 15000, 35999, 36000, 36001, 48000, 72000, 79200, 69864, 10 ** 9, 10 ** 12]
+    funds = [(-100000, 2000), (-1, 1), (0, 2000), (1, 1), (1, 2000), (29110, 2000), (100000, 2000),
+             (100000, -3000), (100000, 6500), (100000, -2000), (123457, 1234), (10 ** 9, 6500), (-10 ** 9, 6500)]
+    result = {}
+    for name, cfg in PRESETS:
+        seat_rows = []
+        for pb in pbs:
+            for seat in (1, 2, 3):
+                for heat in heats:
+                    for aud in (False, True):
+                        seat_rows.append([pb, seat, heat, aud, seat_price(pb, seat, heat, aud, cfg)])
+        result[name] = {
+            "monopoly_excess": [[s, monopoly_excess(s, cfg)] for s in s_ctrl],
+            "lobby_di": [[x, h, lobby_di(x, h, cfg)] for x in lobby_x for h in heats],
+            "doj_p": [[h, ag, doj_p(h, ag, cfg)] for h in doj_heats for ag in (False, True)],
+            "seat_price": seat_rows,
+            "fund": [[r, m, fund(r, m, cfg)] for r, m in funds],
+            "pr_amount": [[u, pr_amount(u, cfg)] for u in range(-2, 12)],
+            "quash_amount": [[k, quash_amount(k, cfg)] for k in range(-2, 7)],
+        }
+    write(os.path.join(out, "formula_vectors.json"), dumps(result) + "\n")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(PKG, "Fixtures"))
@@ -180,6 +213,7 @@ def main(argv=None):
     make_canonical_states(args.out)
     make_arith_vectors(args.out)
     make_splitmix_vectors(args.out)
+    make_formula_vectors(args.out)
     if not args.skip_stats:
         make_golden_stats(args.out)
     make_cov(args.out, args.cov_games)
