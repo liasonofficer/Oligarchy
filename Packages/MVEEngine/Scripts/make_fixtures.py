@@ -11,6 +11,8 @@ Files written:
   canonical_states.jsonl  new_game canonical JSON + hash per preset/seed         (S0, checked in S2)
   golden_stats.json       Monte Carlo stats per golden set and frozen bot         (S0, checked in S8)
   cov/*.jsonl             random-play rows incl. rejected actions                 (S0, checked in S9)
+  covx/*.jsonl            steered random-play, game i uses player i%3: office-heavy (Senate/Quash/Subsidy/reinforce),
+                          Heat-heavy (indictment, bankruptcy), seat-heavy (majority control); row format as cov (S9)
   arith_vectors.json      tdiv / bp / isqrt / clamp vectors                       (S1)
   splitmix_vectors.json   bounded() and shuffle12() vectors                       (S1)
   formula_vectors.json    pure formula vectors per preset                         (S3)
@@ -140,6 +142,130 @@ def make_cov(out, games):
     for tag, cfg in (("default", DEFAULT), ("v2", SPEC_V2)):
         for i, (gseed, pseed) in enumerate(pairs):
             write(os.path.join(cov, "%s_%03d_%d.jsonl" % (tag, i, gseed)), cov_game(gseed, pseed, cfg))
+
+
+class SteeredPlayer(RandomPlayer):
+    """RandomPlayer with the same candidates and RNG discipline, but sampling weights that lean on the
+    office verbs plain random play rarely reaches (Senate capture, Quash, Emergency Subsidy, reinforce)."""
+
+    @staticmethod
+    def _w(action):
+        name = action[0]
+        if name == "captureOffice":
+            return 12 if action[1] == 2 else 4
+        if name == "usePower":
+            return 10 if action[1] in (1, 2) else 2
+        if name in ("lobby", "reinforce"):
+            return 5
+        if name == "borrow":
+            return 2
+        return 1
+
+    def weight(self, action):
+        return self._w(action)
+
+    def choose(self, state):
+        from randplay import legal_actions, END_ACTIONS, FINANCE_ATTEMPT_CAP, ACTION_ATTEMPT_CAP
+        cands = legal_actions(state)
+        if not cands:
+            return ("advance",)
+        if state.phase == "event":
+            return cands[self.rng.bounded(len(cands))]
+        key = (state.q, state.phase)
+        if key != self._key:
+            self._key = key
+            self._attempts = 0
+        self._attempts += 1
+        ends = [a for a in cands if a[0] in END_ACTIONS]
+        cap = FINANCE_ATTEMPT_CAP if state.phase == "finance" else ACTION_ATTEMPT_CAP
+        if self._attempts >= cap or self.rng.bounded(6) == 0:
+            return ends[self.rng.bounded(len(ends))]
+        body = [a for a in cands if a[0] not in END_ACTIONS]
+        weights = [self.weight(a) for a in body]
+        pick = self.rng.bounded(sum(weights))
+        for a, w in zip(body, weights):
+            if pick < w:
+                return a
+            pick -= w
+        return body[-1]
+
+
+class DominantPlayer(SteeredPlayer):
+    """Pushes Heat up (Regulator audits, Subsidy, Gouge stances, seats on borrowed money), never cools it
+    (no PR, no Quash, no repay) and keeps its offices paid, so runs reach majority control (counter-lobby),
+    divestiture, indictment and bankruptcy."""
+
+    def weight(self, action):
+        name = action[0]
+        if name == "buySeat":
+            return 12
+        if name == "setStance":
+            return 10 if action[2] == 2 else 0
+        if name == "setRetainer":
+            return 3 if action[2] else 0
+        if name == "borrow":
+            return 8
+        if name in ("repay", "prSpin"):
+            return 0
+        if name == "captureOffice":
+            return 10 if action[1] in (0, 2) else 1
+        if name == "usePower":
+            return 14 if action[1] in (0, 2) else 0
+        if name == "reinforce":
+            return 3
+        if name == "lobby":
+            return 3
+        return 1
+
+
+class ConquerorPlayer(SteeredPlayer):
+    """Buys seats on borrowed money and never plays Gouge, so the controlled share can pass the counter-lobby
+    threshold."""
+
+    def weight(self, action):
+        name = action[0]
+        if name == "buySeat":
+            return 15
+        if name == "borrow":
+            return 8
+        if name == "setStance":
+            return 0 if action[2] == 2 else 4
+        if name == "repay":
+            return 0
+        if name in ("captureOffice", "setRetainer", "lobby"):
+            return 2
+        return 1
+
+
+def covx_game(game_seed, pseed, cfg, idx=0):
+    s = new_game(game_seed, cfg)
+    player = (SteeredPlayer, DominantPlayer, ConquerorPlayer)[idx % 3](pseed)
+    lines = []
+    steps = 0
+    while s.phase != "runOver" and steps < STEP_CAP:
+        a = player.choose(s)
+        steps += 1
+        ns, evs = reduce(s, a)
+        reasons = [e[1] for e in evs if e[0] == "rejected"]
+        row = {"action": list(a), "state_hash": state_hash(ns), "rejected": reasons[0] if reasons else ""}
+        row.update(key_fields(ns))
+        lines.append(dumps(row))
+        s = ns
+    return "\n".join(lines) + "\n"
+
+
+def make_covx(out, games):
+    """Targeted random-play games (S9). Own directory and meta seed, so cov/ stays byte-identical."""
+    cov = os.path.join(out, "covx")
+    if os.path.isdir(cov):
+        for f in os.listdir(cov):
+            if f.endswith(".jsonl"):
+                os.remove(os.path.join(cov, f))
+    meta = SplitMix64(20240608)
+    pairs = [(meta.next(), meta.next()) for _ in range(games)]
+    for tag, cfg in (("default", DEFAULT), ("v2", SPEC_V2)):
+        for i, (gseed, pseed) in enumerate(pairs):
+            write(os.path.join(cov, "%s_%03d_%d.jsonl" % (tag, i, gseed)), covx_game(gseed, pseed, cfg, i))
 
 
 def make_arith_vectors(out):
@@ -662,8 +788,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(PKG, "Fixtures"))
     ap.add_argument("--cov-games", type=int, default=50)
+    ap.add_argument("--covx-games", type=int, default=300)
+    ap.add_argument("--only-covx", action="store_true", help="write only covx/ (S9 targeted games)")
     ap.add_argument("--skip-stats", action="store_true", help="skip the slow golden_stats.json")
     args = ap.parse_args(argv)
+    if args.only_covx:
+        make_covx(args.out, args.covx_games)
+        print("covx written to %s" % args.out)
+        return 0
     make_config_dump(args.out)
     make_canonical_states(args.out)
     make_arith_vectors(args.out)
@@ -677,6 +809,7 @@ def main(argv=None):
     if not args.skip_stats:
         make_golden_stats(args.out)
     make_cov(args.out, args.cov_games)
+    make_covx(args.out, args.covx_games)
     print("fixtures written to %s" % args.out)
     return 0
 
