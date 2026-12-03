@@ -1,0 +1,15 @@
+{
+ "c_seconds": "0.023520",
+ "c_us": 23520,
+ "cpus": 8,
+ "f_permille": 1000,
+ "games": 160,
+ "per_genome_us": {
+  "SENTINEL_F": 23089,
+  "random0": 24409,
+  "random1": 22848,
+  "random2": 23732
+ },
+ "plan_c_us": 72000,
+ "seeds": "1-40"
+}

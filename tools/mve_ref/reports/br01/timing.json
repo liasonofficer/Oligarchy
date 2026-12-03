@@ -1,0 +1,30 @@
+{
+ "jobs": 8,
+ "probe": {
+  "c_seconds": "0.024773",
+  "c_us": 24773,
+  "cpus": 8,
+  "f_permille": 1000,
+  "games": 160,
+  "per_genome_us": {
+   "SENTINEL_F": 23204,
+   "random0": 24613,
+   "random1": 24742,
+   "random2": 26532
+  },
+  "plan_c_us": 72000,
+  "seeds": "1-40"
+ },
+ "seed_games": 41000,
+ "stage_wall_ms": {
+  "A": 83611,
+  "B": 16293,
+  "B2": 2180,
+  "C": 72061,
+  "C'": 45636,
+  "D": 25749,
+  "E": 28544
+ },
+ "train_seeds": "1-200",
+ "wall_ms": 296598
+}

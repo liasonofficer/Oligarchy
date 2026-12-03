@@ -1,0 +1,2813 @@
+{
+ "ablation": [
+  {
+   "abl_loss": 0,
+   "abl_median": 177328,
+   "abl_p90": 190809,
+   "ablated_genome_id": "2ec21e14f5cfd79f",
+   "base_loss": 0,
+   "base_median": 177328,
+   "base_p90": 190809,
+   "genome_id": "85793c1928ca017d",
+   "lever": "extra_takeovers",
+   "loss_delta": 0,
+   "median_delta": 0,
+   "objectives": [
+    "max_median",
+    "max_mean",
+    "max_p10_safe",
+    "max_lowloss"
+   ],
+   "p90_delta": 0
+  },
+  {
+   "abl_loss": 0,
+   "abl_median": 145619,
+   "abl_p90": 152992,
+   "ablated_genome_id": "744a410798c1ff49",
+   "base_loss": 0,
+   "base_median": 177328,
+   "base_p90": 190809,
+   "genome_id": "85793c1928ca017d",
+   "lever": "seat3",
+   "loss_delta": 0,
+   "median_delta": -31709,
+   "objectives": [
+    "max_median",
+    "max_mean",
+    "max_p10_safe",
+    "max_lowloss"
+   ],
+   "p90_delta": -37817
+  },
+  {
+   "abl_loss": 0,
+   "abl_median": 161851,
+   "abl_p90": 169676,
+   "ablated_genome_id": "4b79b639099812ff",
+   "base_loss": 0,
+   "base_median": 177328,
+   "base_p90": 190809,
+   "genome_id": "85793c1928ca017d",
+   "lever": "borrowing",
+   "loss_delta": 0,
+   "median_delta": -15477,
+   "objectives": [
+    "max_median",
+    "max_mean",
+    "max_p10_safe",
+    "max_lowloss"
+   ],
+   "p90_delta": -21133
+  },
+  {
+   "abl_loss": 0,
+   "abl_median": 165890,
+   "abl_p90": 174757,
+   "ablated_genome_id": "b898ef20794dda7b",
+   "base_loss": 0,
+   "base_median": 177328,
+   "base_p90": 190809,
+   "genome_id": "85793c1928ca017d",
+   "lever": "repay",
+   "loss_delta": 0,
+   "median_delta": -11438,
+   "objectives": [
+    "max_median",
+    "max_mean",
+    "max_p10_safe",
+    "max_lowloss"
+   ],
+   "p90_delta": -16052
+  },
+  {
+   "abl_loss": 0,
+   "abl_median": 181315,
+   "abl_p90": 189172,
+   "ablated_genome_id": "7a6ad36d133114d8",
+   "base_loss": 0,
+   "base_median": 177328,
+   "base_p90": 190809,
+   "genome_id": "85793c1928ca017d",
+   "lever": "stance",
+   "loss_delta": 0,
+   "median_delta": 3987,
+   "objectives": [
+    "max_median",
+    "max_mean",
+    "max_p10_safe",
+    "max_lowloss"
+   ],
+   "p90_delta": -1637
+  },
+  {
+   "abl_loss": 0,
+   "abl_median": 133697,
+   "abl_p90": 138790,
+   "ablated_genome_id": "f3dc887d84b92462",
+   "base_loss": 0,
+   "base_median": 177328,
+   "base_p90": 190809,
+   "genome_id": "85793c1928ca017d",
+   "lever": "offices",
+   "loss_delta": 0,
+   "median_delta": -43631,
+   "objectives": [
+    "max_median",
+    "max_mean",
+    "max_p10_safe",
+    "max_lowloss"
+   ],
+   "p90_delta": -52019
+  },
+  {
+   "abl_loss": 0,
+   "abl_median": 180080,
+   "abl_p90": 195619,
+   "ablated_genome_id": "182ae6664d0ca718",
+   "base_loss": 0,
+   "base_median": 177328,
+   "base_p90": 190809,
+   "genome_id": "85793c1928ca017d",
+   "lever": "reinforce",
+   "loss_delta": 0,
+   "median_delta": 2752,
+   "objectives": [
+    "max_median",
+    "max_mean",
+    "max_p10_safe",
+    "max_lowloss"
+   ],
+   "p90_delta": 4810
+  },
+  {
+   "abl_loss": 0,
+   "abl_median": 161872,
+   "abl_p90": 172177,
+   "ablated_genome_id": "cfcf04b4fc1f8743",
+   "base_loss": 0,
+   "base_median": 177328,
+   "base_p90": 190809,
+   "genome_id": "85793c1928ca017d",
+   "lever": "subsidy",
+   "loss_delta": 0,
+   "median_delta": -15456,
+   "objectives": [
+    "max_median",
+    "max_mean",
+    "max_p10_safe",
+    "max_lowloss"
+   ],
+   "p90_delta": -18632
+  },
+  {
+   "abl_loss": 0,
+   "abl_median": 147278,
+   "abl_p90": 156196,
+   "ablated_genome_id": "3fc7526921a27406",
+   "base_loss": 3,
+   "base_median": 167198,
+   "base_p90": 206979,
+   "genome_id": "48769dc9893046c1",
+   "lever": "extra_takeovers",
+   "loss_delta": -3,
+   "median_delta": -19920,
+   "objectives": [
+    "max_p90"
+   ],
+   "p90_delta": -50783
+  },
+  {
+   "abl_loss": 3,
+   "abl_median": 159100,
+   "abl_p90": 185378,
+   "ablated_genome_id": "6bdc777b8be0455b",
+   "base_loss": 3,
+   "base_median": 167198,
+   "base_p90": 206979,
+   "genome_id": "48769dc9893046c1",
+   "lever": "seat3",
+   "loss_delta": 0,
+   "median_delta": -8098,
+   "objectives": [
+    "max_p90"
+   ],
+   "p90_delta": -21601
+  },
+  {
+   "abl_loss": 0,
+   "abl_median": 125975,
+   "abl_p90": 140813,
+   "ablated_genome_id": "485625dd52e0211b",
+   "base_loss": 3,
+   "base_median": 167198,
+   "base_p90": 206979,
+   "genome_id": "48769dc9893046c1",
+   "lever": "borrowing",
+   "loss_delta": -3,
+   "median_delta": -41223,
+   "objectives": [
+    "max_p90"
+   ],
+   "p90_delta": -66166
+  },
+  {
+   "abl_loss": 0,
+   "abl_median": 134609,
+   "abl_p90": 156612,
+   "ablated_genome_id": "f2a944e17ca786ad",
+   "base_loss": 3,
+   "base_median": 167198,
+   "base_p90": 206979,
+   "genome_id": "48769dc9893046c1",
+   "lever": "stance",
+   "loss_delta": -3,
+   "median_delta": -32589,
+   "objectives": [
+    "max_p90"
+   ],
+   "p90_delta": -50367
+  },
+  {
+   "abl_loss": 4,
+   "abl_median": 150627,
+   "abl_p90": 197039,
+   "ablated_genome_id": "727f85f2292040c0",
+   "base_loss": 3,
+   "base_median": 167198,
+   "base_p90": 206979,
+   "genome_id": "48769dc9893046c1",
+   "lever": "pr",
+   "loss_delta": 1,
+   "median_delta": -16571,
+   "objectives": [
+    "max_p90"
+   ],
+   "p90_delta": -9940
+  },
+  {
+   "abl_loss": 2,
+   "abl_median": 164483,
+   "abl_p90": 189651,
+   "ablated_genome_id": "0fe45047edbe2d6f",
+   "base_loss": 3,
+   "base_median": 167198,
+   "base_p90": 206979,
+   "genome_id": "48769dc9893046c1",
+   "lever": "event_rule",
+   "loss_delta": -1,
+   "median_delta": -2715,
+   "objectives": [
+    "max_p90"
+   ],
+   "p90_delta": -17328
+  }
+ ],
+ "classification": {
+  "ids": [
+   "AMB-1",
+   "AMB-3"
+  ],
+  "line": "BR01: AMBER (AMB-1, AMB-3)",
+  "rows": [
+   {
+    "condition": "survival >= 98% and 100*median >= 110*P_med",
+    "finalist": "85793c1928ca017d",
+    "id": "RED-1",
+    "measured": "surv_n=500/500 median=176130 P_med=161955",
+    "threshold": "median >= 110% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and median, P90 >= 105% of P and P10 >= P_p10",
+    "finalist": "85793c1928ca017d",
+    "id": "RED-2",
+    "measured": "loss_n=0 median=176130 p90=189926 p10=142583 (P 161955/167013/155903)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and (P10 >= P_med or P90 >= 115% P_p90 or mean >= 115% P_mean)",
+    "finalist": "85793c1928ca017d",
+    "id": "RED-3",
+    "measured": "loss_n=0 p10=142583 p90=189926 mean=170641 (P med 161955 p90 167013 mean 161612)",
+    "threshold": "any of the three",
+    "triggered": false
+   },
+   {
+    "condition": "low loss, divest < 20%, P10 >= C_p10, max >= A_max, median >= A_med",
+    "finalist": "85793c1928ca017d",
+    "id": "RED-4",
+    "measured": "loss_n=0 divest_bp=380 p10=142583 max=202928 median=176130 (C p10 90725; A max 219319 med 153892)",
+    "threshold": "all five hold",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 103*P_med",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-1",
+    "measured": "surv_n=500/500 median=176130 P_med=161955",
+    "threshold": "median >= 103% of P_med",
+    "triggered": true
+   },
+   {
+    "condition": "loss <= A loss, divest >= 20%, median/P90/max each >= 105% of A",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-4",
+    "measured": "loss_n=0 divest_bp=380 median=176130 p90=189926 max=202928 (A loss 10 med 153892 p90 194388 max 219319)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "|train median - validate median| > 5% of train median",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-5",
+    "measured": "train=177328 validate=176130 gap=1198",
+    "threshold": "100*gap > 5*train",
+    "triggered": false
+   },
+   {
+    "condition": "max_median winner: no office in >= 50% of runs or median AP actions <= 4",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-2",
+    "measured": "no_office_n=41/500 ap_median=18",
+    "threshold": "no_office >= 50% or ap_median <= 4",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 110*P_med",
+    "finalist": "c01b21e6fa8353f6",
+    "id": "RED-1",
+    "measured": "surv_n=500/500 median=168290 P_med=161955",
+    "threshold": "median >= 110% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and median, P90 >= 105% of P and P10 >= P_p10",
+    "finalist": "c01b21e6fa8353f6",
+    "id": "RED-2",
+    "measured": "loss_n=0 median=168290 p90=183709 p10=131233 (P 161955/167013/155903)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and (P10 >= P_med or P90 >= 115% P_p90 or mean >= 115% P_mean)",
+    "finalist": "c01b21e6fa8353f6",
+    "id": "RED-3",
+    "measured": "loss_n=0 p10=131233 p90=183709 mean=164592 (P med 161955 p90 167013 mean 161612)",
+    "threshold": "any of the three",
+    "triggered": false
+   },
+   {
+    "condition": "low loss, divest < 20%, P10 >= C_p10, max >= A_max, median >= A_med",
+    "finalist": "c01b21e6fa8353f6",
+    "id": "RED-4",
+    "measured": "loss_n=0 divest_bp=760 p10=131233 max=193983 median=168290 (C p10 90725; A max 219319 med 153892)",
+    "threshold": "all five hold",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 103*P_med",
+    "finalist": "c01b21e6fa8353f6",
+    "id": "AMB-1",
+    "measured": "surv_n=500/500 median=168290 P_med=161955",
+    "threshold": "median >= 103% of P_med",
+    "triggered": true
+   },
+   {
+    "condition": "loss <= A loss, divest >= 20%, median/P90/max each >= 105% of A",
+    "finalist": "c01b21e6fa8353f6",
+    "id": "AMB-4",
+    "measured": "loss_n=0 divest_bp=760 median=168290 p90=183709 max=193983 (A loss 10 med 153892 p90 194388 max 219319)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "|train median - validate median| > 5% of train median",
+    "finalist": "c01b21e6fa8353f6",
+    "id": "AMB-5",
+    "measured": "train=169125 validate=168290 gap=835",
+    "threshold": "100*gap > 5*train",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 110*P_med",
+    "finalist": "48769dc9893046c1",
+    "id": "RED-1",
+    "measured": "surv_n=490/500 median=164327 P_med=161955",
+    "threshold": "median >= 110% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and median, P90 >= 105% of P and P10 >= P_p10",
+    "finalist": "48769dc9893046c1",
+    "id": "RED-2",
+    "measured": "loss_n=10 median=164327 p90=204450 p10=83337 (P 161955/167013/155903)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and (P10 >= P_med or P90 >= 115% P_p90 or mean >= 115% P_mean)",
+    "finalist": "48769dc9893046c1",
+    "id": "RED-3",
+    "measured": "loss_n=10 p10=83337 p90=204450 mean=154496 (P med 161955 p90 167013 mean 161612)",
+    "threshold": "any of the three",
+    "triggered": false
+   },
+   {
+    "condition": "low loss, divest < 20%, P10 >= C_p10, max >= A_max, median >= A_med",
+    "finalist": "48769dc9893046c1",
+    "id": "RED-4",
+    "measured": "loss_n=10 divest_bp=2480 p10=83337 max=220748 median=164327 (C p10 90725; A max 219319 med 153892)",
+    "threshold": "all five hold",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 103*P_med",
+    "finalist": "48769dc9893046c1",
+    "id": "AMB-1",
+    "measured": "surv_n=490/500 median=164327 P_med=161955",
+    "threshold": "median >= 103% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "loss <= A loss, divest >= 20%, median/P90/max each >= 105% of A",
+    "finalist": "48769dc9893046c1",
+    "id": "AMB-4",
+    "measured": "loss_n=10 divest_bp=2480 median=164327 p90=204450 max=220748 (A loss 10 med 153892 p90 194388 max 219319)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "|train median - validate median| > 5% of train median",
+    "finalist": "48769dc9893046c1",
+    "id": "AMB-5",
+    "measured": "train=167198 validate=164327 gap=2871",
+    "threshold": "100*gap > 5*train",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 110*P_med",
+    "finalist": "dfbbc2a4adfef001",
+    "id": "RED-1",
+    "measured": "surv_n=490/500 median=151391 P_med=161955",
+    "threshold": "median >= 110% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and median, P90 >= 105% of P and P10 >= P_p10",
+    "finalist": "dfbbc2a4adfef001",
+    "id": "RED-2",
+    "measured": "loss_n=10 median=151391 p90=192884 p10=90160 (P 161955/167013/155903)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and (P10 >= P_med or P90 >= 115% P_p90 or mean >= 115% P_mean)",
+    "finalist": "dfbbc2a4adfef001",
+    "id": "RED-3",
+    "measured": "loss_n=10 p10=90160 p90=192884 mean=146062 (P med 161955 p90 167013 mean 161612)",
+    "threshold": "any of the three",
+    "triggered": false
+   },
+   {
+    "condition": "low loss, divest < 20%, P10 >= C_p10, max >= A_max, median >= A_med",
+    "finalist": "dfbbc2a4adfef001",
+    "id": "RED-4",
+    "measured": "loss_n=10 divest_bp=5820 p10=90160 max=219319 median=151391 (C p10 90725; A max 219319 med 153892)",
+    "threshold": "all five hold",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 103*P_med",
+    "finalist": "dfbbc2a4adfef001",
+    "id": "AMB-1",
+    "measured": "surv_n=490/500 median=151391 P_med=161955",
+    "threshold": "median >= 103% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "loss <= A loss, divest >= 20%, median/P90/max each >= 105% of A",
+    "finalist": "dfbbc2a4adfef001",
+    "id": "AMB-4",
+    "measured": "loss_n=10 divest_bp=5820 median=151391 p90=192884 max=219319 (A loss 10 med 153892 p90 194388 max 219319)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "|train median - validate median| > 5% of train median",
+    "finalist": "dfbbc2a4adfef001",
+    "id": "AMB-5",
+    "measured": "train=152847 validate=151391 gap=1456",
+    "threshold": "100*gap > 5*train",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 110*P_med",
+    "finalist": "28b65316b705a612",
+    "id": "RED-1",
+    "measured": "surv_n=500/500 median=145350 P_med=161955",
+    "threshold": "median >= 110% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and median, P90 >= 105% of P and P10 >= P_p10",
+    "finalist": "28b65316b705a612",
+    "id": "RED-2",
+    "measured": "loss_n=0 median=145350 p90=149977 p10=138898 (P 161955/167013/155903)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and (P10 >= P_med or P90 >= 115% P_p90 or mean >= 115% P_mean)",
+    "finalist": "28b65316b705a612",
+    "id": "RED-3",
+    "measured": "loss_n=0 p10=138898 p90=149977 mean=145173 (P med 161955 p90 167013 mean 161612)",
+    "threshold": "any of the three",
+    "triggered": false
+   },
+   {
+    "condition": "low loss, divest < 20%, P10 >= C_p10, max >= A_max, median >= A_med",
+    "finalist": "28b65316b705a612",
+    "id": "RED-4",
+    "measured": "loss_n=0 divest_bp=0 p10=138898 max=157191 median=145350 (C p10 90725; A max 219319 med 153892)",
+    "threshold": "all five hold",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 103*P_med",
+    "finalist": "28b65316b705a612",
+    "id": "AMB-1",
+    "measured": "surv_n=500/500 median=145350 P_med=161955",
+    "threshold": "median >= 103% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "loss <= A loss, divest >= 20%, median/P90/max each >= 105% of A",
+    "finalist": "28b65316b705a612",
+    "id": "AMB-4",
+    "measured": "loss_n=0 divest_bp=0 median=145350 p90=149977 max=157191 (A loss 10 med 153892 p90 194388 max 219319)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "|train median - validate median| > 5% of train median",
+    "finalist": "28b65316b705a612",
+    "id": "AMB-5",
+    "measured": "train=146051 validate=145350 gap=701",
+    "threshold": "100*gap > 5*train",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 110*P_med",
+    "finalist": "a8b8e736f96f8908",
+    "id": "RED-1",
+    "measured": "surv_n=500/500 median=145912 P_med=161955",
+    "threshold": "median >= 110% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and median, P90 >= 105% of P and P10 >= P_p10",
+    "finalist": "a8b8e736f96f8908",
+    "id": "RED-2",
+    "measured": "loss_n=0 median=145912 p90=153033 p10=136172 (P 161955/167013/155903)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and (P10 >= P_med or P90 >= 115% P_p90 or mean >= 115% P_mean)",
+    "finalist": "a8b8e736f96f8908",
+    "id": "RED-3",
+    "measured": "loss_n=0 p10=136172 p90=153033 mean=144858 (P med 161955 p90 167013 mean 161612)",
+    "threshold": "any of the three",
+    "triggered": false
+   },
+   {
+    "condition": "low loss, divest < 20%, P10 >= C_p10, max >= A_max, median >= A_med",
+    "finalist": "a8b8e736f96f8908",
+    "id": "RED-4",
+    "measured": "loss_n=0 divest_bp=0 p10=136172 max=161235 median=145912 (C p10 90725; A max 219319 med 153892)",
+    "threshold": "all five hold",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 103*P_med",
+    "finalist": "a8b8e736f96f8908",
+    "id": "AMB-1",
+    "measured": "surv_n=500/500 median=145912 P_med=161955",
+    "threshold": "median >= 103% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "loss <= A loss, divest >= 20%, median/P90/max each >= 105% of A",
+    "finalist": "a8b8e736f96f8908",
+    "id": "AMB-4",
+    "measured": "loss_n=0 divest_bp=0 median=145912 p90=153033 max=161235 (A loss 10 med 153892 p90 194388 max 219319)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "|train median - validate median| > 5% of train median",
+    "finalist": "a8b8e736f96f8908",
+    "id": "AMB-5",
+    "measured": "train=146201 validate=145912 gap=289",
+    "threshold": "100*gap > 5*train",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 110*P_med",
+    "finalist": "3b5913dd18462c28",
+    "id": "RED-1",
+    "measured": "surv_n=500/500 median=149447 P_med=161955",
+    "threshold": "median >= 110% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and median, P90 >= 105% of P and P10 >= P_p10",
+    "finalist": "3b5913dd18462c28",
+    "id": "RED-2",
+    "measured": "loss_n=0 median=149447 p90=156442 p10=127285 (P 161955/167013/155903)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "low loss and (P10 >= P_med or P90 >= 115% P_p90 or mean >= 115% P_mean)",
+    "finalist": "3b5913dd18462c28",
+    "id": "RED-3",
+    "measured": "loss_n=0 p10=127285 p90=156442 mean=146531 (P med 161955 p90 167013 mean 161612)",
+    "threshold": "any of the three",
+    "triggered": false
+   },
+   {
+    "condition": "low loss, divest < 20%, P10 >= C_p10, max >= A_max, median >= A_med",
+    "finalist": "3b5913dd18462c28",
+    "id": "RED-4",
+    "measured": "loss_n=0 divest_bp=1540 p10=127285 max=163220 median=149447 (C p10 90725; A max 219319 med 153892)",
+    "threshold": "all five hold",
+    "triggered": false
+   },
+   {
+    "condition": "survival >= 98% and 100*median >= 103*P_med",
+    "finalist": "3b5913dd18462c28",
+    "id": "AMB-1",
+    "measured": "surv_n=500/500 median=149447 P_med=161955",
+    "threshold": "median >= 103% of P_med",
+    "triggered": false
+   },
+   {
+    "condition": "loss <= A loss, divest >= 20%, median/P90/max each >= 105% of A",
+    "finalist": "3b5913dd18462c28",
+    "id": "AMB-4",
+    "measured": "loss_n=0 divest_bp=1540 median=149447 p90=156442 max=163220 (A loss 10 med 153892 p90 194388 max 219319)",
+    "threshold": "all four hold",
+    "triggered": false
+   },
+   {
+    "condition": "|train median - validate median| > 5% of train median",
+    "finalist": "3b5913dd18462c28",
+    "id": "AMB-5",
+    "measured": "train=149608 validate=149447 gap=161",
+    "threshold": "100*gap > 5*train",
+    "triggered": false
+   },
+   {
+    "condition": "ablating 'extra_takeovers' drops the train median by >= 10%",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-3",
+    "measured": "base=177328 ablated=177328 drop=0",
+    "threshold": "100*drop >= 10*base",
+    "triggered": false
+   },
+   {
+    "condition": "ablating 'seat3' drops the train median by >= 10%",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-3",
+    "measured": "base=177328 ablated=145619 drop=31709",
+    "threshold": "100*drop >= 10*base",
+    "triggered": true
+   },
+   {
+    "condition": "ablating 'borrowing' drops the train median by >= 10%",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-3",
+    "measured": "base=177328 ablated=161851 drop=15477",
+    "threshold": "100*drop >= 10*base",
+    "triggered": false
+   },
+   {
+    "condition": "ablating 'repay' drops the train median by >= 10%",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-3",
+    "measured": "base=177328 ablated=165890 drop=11438",
+    "threshold": "100*drop >= 10*base",
+    "triggered": false
+   },
+   {
+    "condition": "ablating 'stance' drops the train median by >= 10%",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-3",
+    "measured": "base=177328 ablated=181315 drop=-3987",
+    "threshold": "100*drop >= 10*base",
+    "triggered": false
+   },
+   {
+    "condition": "ablating 'offices' drops the train median by >= 10%",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-3",
+    "measured": "base=177328 ablated=133697 drop=43631",
+    "threshold": "100*drop >= 10*base",
+    "triggered": true
+   },
+   {
+    "condition": "ablating 'reinforce' drops the train median by >= 10%",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-3",
+    "measured": "base=177328 ablated=180080 drop=-2752",
+    "threshold": "100*drop >= 10*base",
+    "triggered": false
+   },
+   {
+    "condition": "ablating 'subsidy' drops the train median by >= 10%",
+    "finalist": "85793c1928ca017d",
+    "id": "AMB-3",
+    "measured": "base=177328 ablated=161872 drop=15456",
+    "threshold": "100*drop >= 10*base",
+    "triggered": false
+   },
+   {
+    "condition": "ablating 'extra_takeovers' drops the train median by >= 10%",
+    "finalist": "48769dc9893046c1",
+    "id": "AMB-3",
+    "measured": "base=167198 ablated=147278 drop=19920",
+    "threshold": "100*drop >= 10*base",
+    "triggered": true
+   },
+   {
+    "condition": "ablating 'seat3' drops the train median by >= 10%",
+    "finalist": "48769dc9893046c1",
+    "id": "AMB-3",
+    "measured": "base=167198 ablated=159100 drop=8098",
+    "threshold": "100*drop >= 10*base",
+    "triggered": false
+   },
+   {
+    "condition": "ablating 'borrowing' drops the train median by >= 10%",
+    "finalist": "48769dc9893046c1",
+    "id": "AMB-3",
+    "measured": "base=167198 ablated=125975 drop=41223",
+    "threshold": "100*drop >= 10*base",
+    "triggered": true
+   },
+   {
+    "condition": "ablating 'stance' drops the train median by >= 10%",
+    "finalist": "48769dc9893046c1",
+    "id": "AMB-3",
+    "measured": "base=167198 ablated=134609 drop=32589",
+    "threshold": "100*drop >= 10*base",
+    "triggered": true
+   },
+   {
+    "condition": "ablating 'pr' drops the train median by >= 10%",
+    "finalist": "48769dc9893046c1",
+    "id": "AMB-3",
+    "measured": "base=167198 ablated=150627 drop=16571",
+    "threshold": "100*drop >= 10*base",
+    "triggered": false
+   },
+   {
+    "condition": "ablating 'event_rule' drops the train median by >= 10%",
+    "finalist": "48769dc9893046c1",
+    "id": "AMB-3",
+    "measured": "base=167198 ablated=164483 drop=2715",
+    "threshold": "100*drop >= 10*base",
+    "triggered": false
+   },
+   {
+    "condition": "train max_median winner >= max(P_med, sentinel_f_med) on the same seeds",
+    "finalist": "-",
+    "id": "INC-1",
+    "measured": "winner=177328 need=162475",
+    "threshold": "winner median >= 162475",
+    "triggered": false
+   },
+   {
+    "condition": "every exact preset reproduces its scripted bot",
+    "finalist": "-",
+    "id": "INC-2",
+    "measured": "presets_ok=True",
+    "threshold": "all exact",
+    "triggered": false
+   },
+   {
+    "condition": "at least one finalist was validated",
+    "finalist": "-",
+    "id": "INC-3",
+    "measured": "validated=7",
+    "threshold": ">= 1",
+    "triggered": false
+   },
+   {
+    "condition": "role-bot validate stats match the br00 reference report (when comparable)",
+    "finalist": "-",
+    "id": "INC-4",
+    "measured": "refs_ok=True",
+    "threshold": "match",
+    "triggered": false
+   }
+  ],
+  "verdict": "AMBER"
+ },
+ "finalists": [
+  {
+   "counters": {
+    "act_borrow": 289,
+    "act_buySeat": 525,
+    "act_captureOffice": 188,
+    "act_lobby": 1792,
+    "act_prSpin": 101,
+    "act_reinforce": 550,
+    "act_repay": 559,
+    "act_setRetainer": 0,
+    "act_setStance": 557,
+    "act_usePower": 371,
+    "ap_actions": 3527,
+    "audit_uses": 0,
+    "ctrl_end": 349,
+    "final_debt": 0,
+    "max_heat": 13352,
+    "offices_captured": 188,
+    "quash_uses": 0,
+    "subsidy_uses": 371
+   },
+   "genome_id": "85793c1928ca017d",
+   "objectives": [
+    "max_median",
+    "max_p90",
+    "max_mean",
+    "max_p10_safe",
+    "max_lowloss"
+   ],
+   "state_hash_first_seed": "1b47127b9fc6862960fc5fa4b64daa848bd5a811f875274c1e04e568ce30d626",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 550,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 200494,
+    "mean": 172367,
+    "median": 177328,
+    "n": 200,
+    "p10": 143563,
+    "p90": 190809,
+    "surv_bp": 10000
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 380,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 202928,
+    "mean": 170641,
+    "median": 176130,
+    "n": 500,
+    "p10": 142583,
+    "p90": 189926,
+    "surv_bp": 10000
+   }
+  },
+  {
+   "counters": {
+    "act_borrow": 0,
+    "act_buySeat": 175,
+    "act_captureOffice": 200,
+    "act_lobby": 1961,
+    "act_prSpin": 0,
+    "act_reinforce": 1335,
+    "act_repay": 0,
+    "act_setRetainer": 0,
+    "act_setStance": 600,
+    "act_usePower": 400,
+    "ap_actions": 4071,
+    "audit_uses": 0,
+    "ctrl_end": 196,
+    "final_debt": 0,
+    "max_heat": 13336,
+    "offices_captured": 200,
+    "quash_uses": 0,
+    "subsidy_uses": 400
+   },
+   "genome_id": "c01b21e6fa8353f6",
+   "objectives": [
+    "max_median",
+    "max_mean",
+    "max_lowloss"
+   ],
+   "state_hash_first_seed": "bd07595c98f2840808ccc8a85a4651e6f2b083fd81cc1f935f32656cb215edde",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 800,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 194165,
+    "mean": 165448,
+    "median": 169125,
+    "n": 200,
+    "p10": 132979,
+    "p90": 185529,
+    "surv_bp": 10000
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 760,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 193983,
+    "mean": 164592,
+    "median": 168290,
+    "n": 500,
+    "p10": 131233,
+    "p90": 183709,
+    "surv_bp": 10000
+   }
+  },
+  {
+   "counters": {
+    "act_borrow": 2245,
+    "act_buySeat": 914,
+    "act_captureOffice": 0,
+    "act_lobby": 0,
+    "act_prSpin": 206,
+    "act_reinforce": 0,
+    "act_repay": 0,
+    "act_setRetainer": 0,
+    "act_setStance": 535,
+    "act_usePower": 0,
+    "ap_actions": 1120,
+    "audit_uses": 0,
+    "ctrl_end": 479,
+    "final_debt": 16919619,
+    "max_heat": 10963,
+    "offices_captured": 0,
+    "quash_uses": 0,
+    "subsidy_uses": 0
+   },
+   "genome_id": "48769dc9893046c1",
+   "objectives": [
+    "max_median",
+    "max_p90",
+    "max_mean"
+   ],
+   "state_hash_first_seed": "85bf32494cd7c2ef0d467f00b5601f1455e154f6cb7c92e56d7c3dc4628e8785",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 2650,
+    "indicted_n": 3,
+    "margin_bp": 2250,
+    "max": 228771,
+    "mean": 155322,
+    "median": 167198,
+    "n": 200,
+    "p10": 79268,
+    "p90": 206979,
+    "surv_bp": 9850
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 2480,
+    "indicted_n": 10,
+    "margin_bp": 1960,
+    "max": 220748,
+    "mean": 154496,
+    "median": 164327,
+    "n": 500,
+    "p10": 83337,
+    "p90": 204450,
+    "surv_bp": 9800
+   }
+  },
+  {
+   "counters": {
+    "act_borrow": 585,
+    "act_buySeat": 848,
+    "act_captureOffice": 0,
+    "act_lobby": 0,
+    "act_prSpin": 52,
+    "act_reinforce": 0,
+    "act_repay": 0,
+    "act_setRetainer": 0,
+    "act_setStance": 550,
+    "act_usePower": 0,
+    "ap_actions": 900,
+    "audit_uses": 0,
+    "ctrl_end": 397,
+    "final_debt": 6803574,
+    "max_heat": 12894,
+    "offices_captured": 0,
+    "quash_uses": 0,
+    "subsidy_uses": 0
+   },
+   "genome_id": "dfbbc2a4adfef001",
+   "objectives": [
+    "max_p90"
+   ],
+   "state_hash_first_seed": "565dac87f28b926d4a5126756c50f6c74cc42e5a63b1983486ce07315b2cf1ac",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 5900,
+    "indicted_n": 9,
+    "margin_bp": 1750,
+    "max": 219602,
+    "mean": 141793,
+    "median": 152847,
+    "n": 200,
+    "p10": 78223,
+    "p90": 190101,
+    "surv_bp": 9550
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 5820,
+    "indicted_n": 10,
+    "margin_bp": 1440,
+    "max": 219319,
+    "mean": 146062,
+    "median": 151391,
+    "n": 500,
+    "p10": 90160,
+    "p90": 192884,
+    "surv_bp": 9800
+   }
+  },
+  {
+   "counters": {
+    "act_borrow": 0,
+    "act_buySeat": 203,
+    "act_captureOffice": 0,
+    "act_lobby": 0,
+    "act_prSpin": 0,
+    "act_reinforce": 0,
+    "act_repay": 0,
+    "act_setRetainer": 0,
+    "act_setStance": 400,
+    "act_usePower": 0,
+    "ap_actions": 203,
+    "audit_uses": 0,
+    "ctrl_end": 200,
+    "final_debt": 0,
+    "max_heat": 7161,
+    "offices_captured": 0,
+    "quash_uses": 0,
+    "subsidy_uses": 0
+   },
+   "genome_id": "28b65316b705a612",
+   "objectives": [
+    "max_p10_safe"
+   ],
+   "state_hash_first_seed": "344458be4cfecfa182a2b287bfaa9bd53d98fa117a3fa9a7e18766b7f7b289c6",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 0,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 157390,
+    "mean": 145732,
+    "median": 146051,
+    "n": 200,
+    "p10": 139104,
+    "p90": 154150,
+    "surv_bp": 10000
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 0,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 157191,
+    "mean": 145173,
+    "median": 145350,
+    "n": 500,
+    "p10": 138898,
+    "p90": 149977,
+    "surv_bp": 10000
+   }
+  },
+  {
+   "counters": {
+    "act_borrow": 200,
+    "act_buySeat": 400,
+    "act_captureOffice": 431,
+    "act_lobby": 2229,
+    "act_prSpin": 0,
+    "act_reinforce": 184,
+    "act_repay": 0,
+    "act_setRetainer": 666,
+    "act_setStance": 0,
+    "act_usePower": 400,
+    "ap_actions": 3644,
+    "audit_uses": 0,
+    "ctrl_end": 400,
+    "final_debt": 2235000,
+    "max_heat": 7604,
+    "offices_captured": 431,
+    "quash_uses": 0,
+    "subsidy_uses": 400
+   },
+   "genome_id": "a8b8e736f96f8908",
+   "objectives": [
+    "max_p10_safe"
+   ],
+   "state_hash_first_seed": "c837f5e77b2bf31079a828e22a68f881cbb762be70b83bdcfa8766993f31ef14",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 0,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 161357,
+    "mean": 145872,
+    "median": 146201,
+    "n": 200,
+    "p10": 137761,
+    "p90": 153747,
+    "surv_bp": 10000
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 0,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 161235,
+    "mean": 144858,
+    "median": 145912,
+    "n": 500,
+    "p10": 136172,
+    "p90": 153033,
+    "surv_bp": 10000
+   }
+  },
+  {
+   "counters": {
+    "act_borrow": 200,
+    "act_buySeat": 400,
+    "act_captureOffice": 197,
+    "act_lobby": 1443,
+    "act_prSpin": 74,
+    "act_reinforce": 1110,
+    "act_repay": 510,
+    "act_setRetainer": 0,
+    "act_setStance": 1052,
+    "act_usePower": 391,
+    "ap_actions": 3615,
+    "audit_uses": 0,
+    "ctrl_end": 366,
+    "final_debt": 0,
+    "max_heat": 14156,
+    "offices_captured": 197,
+    "quash_uses": 0,
+    "subsidy_uses": 391
+   },
+   "genome_id": "3b5913dd18462c28",
+   "objectives": [
+    "max_lowloss"
+   ],
+   "state_hash_first_seed": "2ff5c36bf399ec99b1276fd0fb4326e7117c3d686e74d52d36b09bf1d856adc5",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 1600,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 162883,
+    "mean": 146165,
+    "median": 149608,
+    "n": 200,
+    "p10": 124889,
+    "p90": 156920,
+    "surv_bp": 10000
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 1540,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 163220,
+    "mean": 146531,
+    "median": 149447,
+    "n": 500,
+    "p10": 127285,
+    "p90": 156442,
+    "surv_bp": 10000
+   }
+  }
+ ],
+ "objectives": {
+  "max_lowloss": {
+   "behaviour_validate": {
+    "act_borrow": 695,
+    "act_buySeat": 1307,
+    "act_captureOffice": 459,
+    "act_lobby": 4457,
+    "act_prSpin": 239,
+    "act_reinforce": 1434,
+    "act_repay": 1424,
+    "act_setRetainer": 0,
+    "act_setStance": 1481,
+    "act_usePower": 910,
+    "ap_actions": 8806,
+    "audit_uses": 0,
+    "ctrl_end": 878,
+    "final_debt": 0,
+    "max_heat": 33122,
+    "offices_captured": 459,
+    "quash_uses": 0,
+    "subsidy_uses": 910
+   },
+   "decoded": {
+    "ap_priority": 0,
+    "audit_heat_max": 40,
+    "audit_mode": 2,
+    "borrow_mode": 1,
+    "buy_heat_max": 60,
+    "event_rule": 3,
+    "heat_price": 200,
+    "inf_price": 500,
+    "last_buy_q": 3,
+    "lobby_hold_seat": 0,
+    "lobby_mode": 2000,
+    "lobby_pre_ctrl_cap": 0,
+    "lobby_until_q": 10,
+    "ltv_use_bp": 8000,
+    "minority": 0,
+    "office_plan": [
+     2
+    ],
+    "pr_heat_min": 70,
+    "pr_heat_proj": 0,
+    "quash_heat_min": 40,
+    "rebuy": 0,
+    "reinforce_below": 80,
+    "repay_from_q": 1,
+    "reserve": 1000,
+    "retainer_mask": 3,
+    "seat3_mode": 1,
+    "slot_q": [
+     2,
+     11,
+     11
+    ],
+    "stance_early": [
+     1,
+     2,
+     2,
+     1
+    ],
+    "stance_heat_cap": 30,
+    "stance_late": [
+     2,
+     0,
+     1,
+     1
+    ],
+    "stance_switch_q": 11,
+    "subsidy_from_q": 9,
+    "subsidy_heat_max": 65,
+    "targets": [
+     1,
+     2,
+     3
+    ]
+   },
+   "genome_id": "85793c1928ca017d",
+   "paired_vs_aggressive_v4": {
+    "losses": 5,
+    "n": 500,
+    "ties": 0,
+    "wins": 495
+   },
+   "paired_vs_aggressive_v5": {
+    "losses": 160,
+    "n": 500,
+    "ties": 0,
+    "wins": 340
+   },
+   "paired_vs_political_v2": {
+    "losses": 10,
+    "n": 500,
+    "ties": 0,
+    "wins": 490
+   },
+   "paired_vs_political_v3": {
+    "losses": 138,
+    "n": 500,
+    "ties": 0,
+    "wins": 362
+   },
+   "skill_gap_vs_political_v2_median_permille": 1366,
+   "stage": "B2",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 550,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 200494,
+    "mean": 172367,
+    "median": 177328,
+    "n": 200,
+    "p10": 143563,
+    "p90": 190809,
+    "surv_bp": 10000
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 380,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 202928,
+    "mean": 170641,
+    "median": 176130,
+    "n": 500,
+    "p10": 142583,
+    "p90": 189926,
+    "surv_bp": 10000
+   },
+   "words": "takeovers C2 from Q2, C3 from Q11, C4 from Q11; no buys after Q3; seat-2 heat cap 60; seat 3 of controlled firms; reserve 1000; borrow shortfall (LTV use 8000 bp); repay from Q1; stance early Pred/Goug/Goug/Pred, late Goug/Stan/Pred/Pred from Q11; Standard while heat >= 30; offices: Senate; lobby 2000 until Q10; retainers on offices mask 3; reinforce below loyalty 80; audit highest-share while heat <= 40; quash at heat >= 40; subsidy at heat <= 65 from Q9; PR at current heat >= 70; events priced (heat price 200, influence price 500); action order P0 (conservative order)"
+  },
+  "max_mean": {
+   "behaviour_validate": {
+    "act_borrow": 695,
+    "act_buySeat": 1307,
+    "act_captureOffice": 459,
+    "act_lobby": 4457,
+    "act_prSpin": 239,
+    "act_reinforce": 1434,
+    "act_repay": 1424,
+    "act_setRetainer": 0,
+    "act_setStance": 1481,
+    "act_usePower": 910,
+    "ap_actions": 8806,
+    "audit_uses": 0,
+    "ctrl_end": 878,
+    "final_debt": 0,
+    "max_heat": 33122,
+    "offices_captured": 459,
+    "quash_uses": 0,
+    "subsidy_uses": 910
+   },
+   "decoded": {
+    "ap_priority": 0,
+    "audit_heat_max": 40,
+    "audit_mode": 2,
+    "borrow_mode": 1,
+    "buy_heat_max": 60,
+    "event_rule": 3,
+    "heat_price": 200,
+    "inf_price": 500,
+    "last_buy_q": 3,
+    "lobby_hold_seat": 0,
+    "lobby_mode": 2000,
+    "lobby_pre_ctrl_cap": 0,
+    "lobby_until_q": 10,
+    "ltv_use_bp": 8000,
+    "minority": 0,
+    "office_plan": [
+     2
+    ],
+    "pr_heat_min": 70,
+    "pr_heat_proj": 0,
+    "quash_heat_min": 40,
+    "rebuy": 0,
+    "reinforce_below": 80,
+    "repay_from_q": 1,
+    "reserve": 1000,
+    "retainer_mask": 3,
+    "seat3_mode": 1,
+    "slot_q": [
+     2,
+     11,
+     11
+    ],
+    "stance_early": [
+     1,
+     2,
+     2,
+     1
+    ],
+    "stance_heat_cap": 30,
+    "stance_late": [
+     2,
+     0,
+     1,
+     1
+    ],
+    "stance_switch_q": 11,
+    "subsidy_from_q": 9,
+    "subsidy_heat_max": 65,
+    "targets": [
+     1,
+     2,
+     3
+    ]
+   },
+   "genome_id": "85793c1928ca017d",
+   "paired_vs_aggressive_v4": {
+    "losses": 5,
+    "n": 500,
+    "ties": 0,
+    "wins": 495
+   },
+   "paired_vs_aggressive_v5": {
+    "losses": 160,
+    "n": 500,
+    "ties": 0,
+    "wins": 340
+   },
+   "paired_vs_political_v2": {
+    "losses": 10,
+    "n": 500,
+    "ties": 0,
+    "wins": 490
+   },
+   "paired_vs_political_v3": {
+    "losses": 138,
+    "n": 500,
+    "ties": 0,
+    "wins": 362
+   },
+   "skill_gap_vs_political_v2_median_permille": 1366,
+   "stage": "B2",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 550,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 200494,
+    "mean": 172367,
+    "median": 177328,
+    "n": 200,
+    "p10": 143563,
+    "p90": 190809,
+    "surv_bp": 10000
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 380,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 202928,
+    "mean": 170641,
+    "median": 176130,
+    "n": 500,
+    "p10": 142583,
+    "p90": 189926,
+    "surv_bp": 10000
+   },
+   "words": "takeovers C2 from Q2, C3 from Q11, C4 from Q11; no buys after Q3; seat-2 heat cap 60; seat 3 of controlled firms; reserve 1000; borrow shortfall (LTV use 8000 bp); repay from Q1; stance early Pred/Goug/Goug/Pred, late Goug/Stan/Pred/Pred from Q11; Standard while heat >= 30; offices: Senate; lobby 2000 until Q10; retainers on offices mask 3; reinforce below loyalty 80; audit highest-share while heat <= 40; quash at heat >= 40; subsidy at heat <= 65 from Q9; PR at current heat >= 70; events priced (heat price 200, influence price 500); action order P0 (conservative order)"
+  },
+  "max_median": {
+   "behaviour_validate": {
+    "act_borrow": 695,
+    "act_buySeat": 1307,
+    "act_captureOffice": 459,
+    "act_lobby": 4457,
+    "act_prSpin": 239,
+    "act_reinforce": 1434,
+    "act_repay": 1424,
+    "act_setRetainer": 0,
+    "act_setStance": 1481,
+    "act_usePower": 910,
+    "ap_actions": 8806,
+    "audit_uses": 0,
+    "ctrl_end": 878,
+    "final_debt": 0,
+    "max_heat": 33122,
+    "offices_captured": 459,
+    "quash_uses": 0,
+    "subsidy_uses": 910
+   },
+   "decoded": {
+    "ap_priority": 0,
+    "audit_heat_max": 40,
+    "audit_mode": 2,
+    "borrow_mode": 1,
+    "buy_heat_max": 60,
+    "event_rule": 3,
+    "heat_price": 200,
+    "inf_price": 500,
+    "last_buy_q": 3,
+    "lobby_hold_seat": 0,
+    "lobby_mode": 2000,
+    "lobby_pre_ctrl_cap": 0,
+    "lobby_until_q": 10,
+    "ltv_use_bp": 8000,
+    "minority": 0,
+    "office_plan": [
+     2
+    ],
+    "pr_heat_min": 70,
+    "pr_heat_proj": 0,
+    "quash_heat_min": 40,
+    "rebuy": 0,
+    "reinforce_below": 80,
+    "repay_from_q": 1,
+    "reserve": 1000,
+    "retainer_mask": 3,
+    "seat3_mode": 1,
+    "slot_q": [
+     2,
+     11,
+     11
+    ],
+    "stance_early": [
+     1,
+     2,
+     2,
+     1
+    ],
+    "stance_heat_cap": 30,
+    "stance_late": [
+     2,
+     0,
+     1,
+     1
+    ],
+    "stance_switch_q": 11,
+    "subsidy_from_q": 9,
+    "subsidy_heat_max": 65,
+    "targets": [
+     1,
+     2,
+     3
+    ]
+   },
+   "genome_id": "85793c1928ca017d",
+   "paired_vs_aggressive_v4": {
+    "losses": 5,
+    "n": 500,
+    "ties": 0,
+    "wins": 495
+   },
+   "paired_vs_aggressive_v5": {
+    "losses": 160,
+    "n": 500,
+    "ties": 0,
+    "wins": 340
+   },
+   "paired_vs_political_v2": {
+    "losses": 10,
+    "n": 500,
+    "ties": 0,
+    "wins": 490
+   },
+   "paired_vs_political_v3": {
+    "losses": 138,
+    "n": 500,
+    "ties": 0,
+    "wins": 362
+   },
+   "skill_gap_vs_political_v2_median_permille": 1366,
+   "stage": "B2",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 550,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 200494,
+    "mean": 172367,
+    "median": 177328,
+    "n": 200,
+    "p10": 143563,
+    "p90": 190809,
+    "surv_bp": 10000
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 380,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 202928,
+    "mean": 170641,
+    "median": 176130,
+    "n": 500,
+    "p10": 142583,
+    "p90": 189926,
+    "surv_bp": 10000
+   },
+   "words": "takeovers C2 from Q2, C3 from Q11, C4 from Q11; no buys after Q3; seat-2 heat cap 60; seat 3 of controlled firms; reserve 1000; borrow shortfall (LTV use 8000 bp); repay from Q1; stance early Pred/Goug/Goug/Pred, late Goug/Stan/Pred/Pred from Q11; Standard while heat >= 30; offices: Senate; lobby 2000 until Q10; retainers on offices mask 3; reinforce below loyalty 80; audit highest-share while heat <= 40; quash at heat >= 40; subsidy at heat <= 65 from Q9; PR at current heat >= 70; events priced (heat price 200, influence price 500); action order P0 (conservative order)"
+  },
+  "max_p10_safe": {
+   "behaviour_validate": {
+    "act_borrow": 695,
+    "act_buySeat": 1307,
+    "act_captureOffice": 459,
+    "act_lobby": 4457,
+    "act_prSpin": 239,
+    "act_reinforce": 1434,
+    "act_repay": 1424,
+    "act_setRetainer": 0,
+    "act_setStance": 1481,
+    "act_usePower": 910,
+    "ap_actions": 8806,
+    "audit_uses": 0,
+    "ctrl_end": 878,
+    "final_debt": 0,
+    "max_heat": 33122,
+    "offices_captured": 459,
+    "quash_uses": 0,
+    "subsidy_uses": 910
+   },
+   "decoded": {
+    "ap_priority": 0,
+    "audit_heat_max": 40,
+    "audit_mode": 2,
+    "borrow_mode": 1,
+    "buy_heat_max": 60,
+    "event_rule": 3,
+    "heat_price": 200,
+    "inf_price": 500,
+    "last_buy_q": 3,
+    "lobby_hold_seat": 0,
+    "lobby_mode": 2000,
+    "lobby_pre_ctrl_cap": 0,
+    "lobby_until_q": 10,
+    "ltv_use_bp": 8000,
+    "minority": 0,
+    "office_plan": [
+     2
+    ],
+    "pr_heat_min": 70,
+    "pr_heat_proj": 0,
+    "quash_heat_min": 40,
+    "rebuy": 0,
+    "reinforce_below": 80,
+    "repay_from_q": 1,
+    "reserve": 1000,
+    "retainer_mask": 3,
+    "seat3_mode": 1,
+    "slot_q": [
+     2,
+     11,
+     11
+    ],
+    "stance_early": [
+     1,
+     2,
+     2,
+     1
+    ],
+    "stance_heat_cap": 30,
+    "stance_late": [
+     2,
+     0,
+     1,
+     1
+    ],
+    "stance_switch_q": 11,
+    "subsidy_from_q": 9,
+    "subsidy_heat_max": 65,
+    "targets": [
+     1,
+     2,
+     3
+    ]
+   },
+   "genome_id": "85793c1928ca017d",
+   "paired_vs_aggressive_v4": {
+    "losses": 5,
+    "n": 500,
+    "ties": 0,
+    "wins": 495
+   },
+   "paired_vs_aggressive_v5": {
+    "losses": 160,
+    "n": 500,
+    "ties": 0,
+    "wins": 340
+   },
+   "paired_vs_political_v2": {
+    "losses": 10,
+    "n": 500,
+    "ties": 0,
+    "wins": 490
+   },
+   "paired_vs_political_v3": {
+    "losses": 138,
+    "n": 500,
+    "ties": 0,
+    "wins": 362
+   },
+   "skill_gap_vs_political_v2_median_permille": 1366,
+   "stage": "B2",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 550,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 200494,
+    "mean": 172367,
+    "median": 177328,
+    "n": 200,
+    "p10": 143563,
+    "p90": 190809,
+    "surv_bp": 10000
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 380,
+    "indicted_n": 0,
+    "margin_bp": 0,
+    "max": 202928,
+    "mean": 170641,
+    "median": 176130,
+    "n": 500,
+    "p10": 142583,
+    "p90": 189926,
+    "surv_bp": 10000
+   },
+   "words": "takeovers C2 from Q2, C3 from Q11, C4 from Q11; no buys after Q3; seat-2 heat cap 60; seat 3 of controlled firms; reserve 1000; borrow shortfall (LTV use 8000 bp); repay from Q1; stance early Pred/Goug/Goug/Pred, late Goug/Stan/Pred/Pred from Q11; Standard while heat >= 30; offices: Senate; lobby 2000 until Q10; retainers on offices mask 3; reinforce below loyalty 80; audit highest-share while heat <= 40; quash at heat >= 40; subsidy at heat <= 65 from Q9; PR at current heat >= 70; events priced (heat price 200, influence price 500); action order P0 (conservative order)"
+  },
+  "max_p90": {
+   "behaviour_validate": {
+    "act_borrow": 5624,
+    "act_buySeat": 2247,
+    "act_captureOffice": 0,
+    "act_lobby": 0,
+    "act_prSpin": 472,
+    "act_reinforce": 0,
+    "act_repay": 0,
+    "act_setRetainer": 0,
+    "act_setStance": 1322,
+    "act_usePower": 0,
+    "ap_actions": 2719,
+    "audit_uses": 0,
+    "ctrl_end": 1194,
+    "final_debt": 43962134,
+    "max_heat": 26595,
+    "offices_captured": 0,
+    "quash_uses": 0,
+    "subsidy_uses": 0
+   },
+   "decoded": {
+    "ap_priority": 0,
+    "audit_heat_max": 20,
+    "audit_mode": 0,
+    "borrow_mode": 2,
+    "buy_heat_max": 99,
+    "event_rule": 1,
+    "heat_price": 0,
+    "inf_price": 0,
+    "last_buy_q": 11,
+    "lobby_hold_seat": 0,
+    "lobby_mode": 0,
+    "lobby_pre_ctrl_cap": 0,
+    "lobby_until_q": 12,
+    "ltv_use_bp": 10000,
+    "minority": 0,
+    "office_plan": [],
+    "pr_heat_min": 70,
+    "pr_heat_proj": 1,
+    "quash_heat_min": 101,
+    "rebuy": 0,
+    "reinforce_below": 0,
+    "repay_from_q": 13,
+    "reserve": 3000,
+    "retainer_mask": 1,
+    "seat3_mode": 1,
+    "slot_q": [
+     1,
+     1,
+     2
+    ],
+    "stance_early": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "stance_heat_cap": 100,
+    "stance_late": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "stance_switch_q": 11,
+    "subsidy_from_q": 1,
+    "subsidy_heat_max": -1,
+    "targets": [
+     1,
+     2
+    ]
+   },
+   "genome_id": "48769dc9893046c1",
+   "paired_vs_aggressive_v4": {
+    "losses": 81,
+    "n": 500,
+    "ties": 0,
+    "wins": 419
+   },
+   "paired_vs_aggressive_v5": {
+    "losses": 223,
+    "n": 500,
+    "ties": 1,
+    "wins": 276
+   },
+   "paired_vs_political_v2": {
+    "losses": 117,
+    "n": 500,
+    "ties": 0,
+    "wins": 383
+   },
+   "paired_vs_political_v3": {
+    "losses": 241,
+    "n": 500,
+    "ties": 0,
+    "wins": 259
+   },
+   "skill_gap_vs_political_v2_median_permille": 1275,
+   "stage": "B2",
+   "train_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 2650,
+    "indicted_n": 3,
+    "margin_bp": 2250,
+    "max": 228771,
+    "mean": 155322,
+    "median": 167198,
+    "n": 200,
+    "p10": 79268,
+    "p90": 206979,
+    "surv_bp": 9850
+   },
+   "validate_stats": {
+    "bankrupt_n": 0,
+    "divest_bp": 2480,
+    "indicted_n": 10,
+    "margin_bp": 1960,
+    "max": 220748,
+    "mean": 154496,
+    "median": 164327,
+    "n": 500,
+    "p10": 83337,
+    "p90": 204450,
+    "surv_bp": 9800
+   },
+   "words": "takeovers C2 from Q1, C3 from Q1; no buys after Q11; seat 3 of controlled firms; reserve 3000; borrow max room (LTV use 10000 bp); stance early Stan/Stan/Stan/Stan, late Goug/Goug/Goug/Goug from Q11; retainers on offices mask 1; PR at projected heat >= 70; events political; action order P0 (conservative order)"
+  }
+ },
+ "preset_reproduction": [
+  {
+   "bot": "conservative",
+   "exact": true,
+   "preset": "CONSERVATIVE",
+   "seeds": "1-3"
+  },
+  {
+   "bot": "sentinel_e",
+   "exact": true,
+   "preset": "SENTINEL_E",
+   "seeds": "1-3"
+  },
+  {
+   "bot": "sentinel_f",
+   "exact": true,
+   "preset": "SENTINEL_F",
+   "seeds": "1-3"
+  },
+  {
+   "bot": "aggressive_v4",
+   "exact": true,
+   "preset": "AGGRESSIVE_V4",
+   "seeds": "1-3"
+  },
+  {
+   "bot": "political_v2",
+   "exact": true,
+   "preset": "POLITICAL_V2",
+   "seeds": "1-3"
+  },
+  {
+   "bot": "political_v3",
+   "exact": true,
+   "preset": "POLITICAL_V3",
+   "seeds": "1-3"
+  },
+  {
+   "bot": "aggressive_v5",
+   "exact": true,
+   "preset": "AGGRESSIVE_V5",
+   "seeds": "1-3"
+  }
+ ],
+ "provenance": {
+  "budget_cap": 80000,
+  "cfg_hash": "603bb5fd24f34aea",
+  "f_permille": 1000,
+  "knobs": [
+   [
+    "reinforce_gain",
+    "10"
+   ]
+  ],
+  "max_selection_seed": 200,
+  "min_validation_seed": 1001,
+  "params": {
+   "ablation_groups": 8,
+   "gens": 7,
+   "n_a": 320,
+   "polish_cap": 82,
+   "refine": [
+    1,
+    100
+   ],
+   "screen": [
+    1,
+    40
+   ],
+   "train": [
+    1,
+    200
+   ],
+   "validate": [
+    1001,
+    1500
+   ]
+  },
+  "reference_seed_games": 4900,
+  "refs_ok": true,
+  "refs_source": "exact presets re-run on the validate seeds under the knob config (br00 report is defaults only)",
+  "roles": [
+   "conservative",
+   "political_v3",
+   "aggressive_v5"
+  ],
+  "search_seed": 1112690481,
+  "seed_games_used": 42320,
+  "smoke": 0,
+  "stop_reason": "complete",
+  "train_seeds": "1-200",
+  "validate_seeds": "1001-1500",
+  "warm_genomes": [
+   "3b5913dd18462c28",
+   "c19ee0e981aec7b6",
+   "dfbbc2a4adfef001",
+   "595ec3886628c5ba",
+   "a8b8e736f96f8908",
+   "28b65316b705a612",
+   "df0ad3284f6fd27e"
+  ]
+ },
+ "refs": {
+  "train": {
+   "seeds": "1-200",
+   "stats": {
+    "aggressive_v4": {
+     "bankrupt_n": 0,
+     "divest_bp": 8650,
+     "indicted_n": 12,
+     "margin_bp": 750,
+     "max": 155040,
+     "mean": 92806,
+     "median": 96559,
+     "n": 200,
+     "p10": 73747,
+     "p90": 115277,
+     "surv_bp": 9400
+    },
+    "aggressive_v5": {
+     "bankrupt_n": 0,
+     "divest_bp": 5850,
+     "indicted_n": 8,
+     "margin_bp": 1750,
+     "max": 219602,
+     "mean": 144716,
+     "median": 158278,
+     "n": 200,
+     "p10": 79785,
+     "p90": 190277,
+     "surv_bp": 9600
+    },
+    "conservative": {
+     "bankrupt_n": 0,
+     "divest_bp": 0,
+     "indicted_n": 0,
+     "margin_bp": 0,
+     "max": 98375,
+     "mean": 94516,
+     "median": 95064,
+     "n": 200,
+     "p10": 90729,
+     "p90": 97037,
+     "surv_bp": 10000
+    },
+    "political_v2": {
+     "bankrupt_n": 0,
+     "divest_bp": 0,
+     "indicted_n": 0,
+     "margin_bp": 0,
+     "max": 144867,
+     "mean": 127104,
+     "median": 128692,
+     "n": 200,
+     "p10": 115900,
+     "p90": 137330,
+     "surv_bp": 10000
+    },
+    "political_v3": {
+     "bankrupt_n": 0,
+     "divest_bp": 0,
+     "indicted_n": 0,
+     "margin_bp": 0,
+     "max": 169585,
+     "mean": 161850,
+     "median": 162475,
+     "n": 200,
+     "p10": 155218,
+     "p90": 166901,
+     "surv_bp": 10000
+    },
+    "sentinel_e": {
+     "bankrupt_n": 0,
+     "divest_bp": 0,
+     "indicted_n": 0,
+     "margin_bp": 0,
+     "max": 126280,
+     "mean": 120146,
+     "median": 120890,
+     "n": 200,
+     "p10": 114390,
+     "p90": 124355,
+     "surv_bp": 10000
+    },
+    "sentinel_f": {
+     "bankrupt_n": 0,
+     "divest_bp": 5250,
+     "indicted_n": 0,
+     "margin_bp": 1700,
+     "max": 157570,
+     "mean": 120986,
+     "median": 129759,
+     "n": 200,
+     "p10": 75759,
+     "p90": 150010,
+     "surv_bp": 10000
+    }
+   }
+  },
+  "validate": {
+   "seeds": "1001-1500",
+   "stats": {
+    "aggressive_v4": {
+     "bankrupt_n": 0,
+     "divest_bp": 8780,
+     "indicted_n": 21,
+     "margin_bp": 640,
+     "max": 171120,
+     "mean": 95575,
+     "median": 97654,
+     "n": 500,
+     "p10": 79676,
+     "p90": 118038,
+     "surv_bp": 9580
+    },
+    "aggressive_v5": {
+     "bankrupt_n": 0,
+     "divest_bp": 5660,
+     "indicted_n": 10,
+     "margin_bp": 1440,
+     "max": 219319,
+     "mean": 147559,
+     "median": 153892,
+     "n": 500,
+     "p10": 90160,
+     "p90": 194388,
+     "surv_bp": 9800
+    },
+    "conservative": {
+     "bankrupt_n": 0,
+     "divest_bp": 0,
+     "indicted_n": 0,
+     "margin_bp": 0,
+     "max": 98321,
+     "mean": 94281,
+     "median": 94767,
+     "n": 500,
+     "p10": 90725,
+     "p90": 96859,
+     "surv_bp": 10000
+    },
+    "political_v2": {
+     "bankrupt_n": 0,
+     "divest_bp": 0,
+     "indicted_n": 0,
+     "margin_bp": 0,
+     "max": 144903,
+     "mean": 127393,
+     "median": 128845,
+     "n": 500,
+     "p10": 116192,
+     "p90": 137092,
+     "surv_bp": 10000
+    },
+    "political_v3": {
+     "bankrupt_n": 0,
+     "divest_bp": 0,
+     "indicted_n": 0,
+     "margin_bp": 0,
+     "max": 170229,
+     "mean": 161612,
+     "median": 161955,
+     "n": 500,
+     "p10": 155903,
+     "p90": 167013,
+     "surv_bp": 10000
+    },
+    "sentinel_e": {
+     "bankrupt_n": 0,
+     "divest_bp": 0,
+     "indicted_n": 0,
+     "margin_bp": 0,
+     "max": 125942,
+     "mean": 120036,
+     "median": 120868,
+     "n": 500,
+     "p10": 114350,
+     "p90": 124204,
+     "surv_bp": 10000
+    },
+    "sentinel_f": {
+     "bankrupt_n": 0,
+     "divest_bp": 4880,
+     "indicted_n": 3,
+     "margin_bp": 1320,
+     "max": 158887,
+     "mean": 123597,
+     "median": 131716,
+     "n": 500,
+     "p10": 77189,
+     "p90": 151907,
+     "surv_bp": 9940
+    }
+   }
+  }
+ },
+ "role_swap": {
+  "rows": [
+   {
+    "check": "Conservative survival",
+    "id": "M1",
+    "measured": "100.00%",
+    "result": "PASS",
+    "threshold": ">= 98.00%"
+   },
+   {
+    "check": "Conservative-role P90 lowest of 3 (ties count; M1 rewritten by PO decision after the diagnosis)",
+    "id": "M1",
+    "measured": "C=96859 P=189926 A=204450",
+    "result": "PASS",
+    "threshold": "C <= P and C <= A"
+   },
+   {
+    "check": "Conservative-role max lowest of 3 (ties count; M1 rewritten by PO decision)",
+    "id": "M1",
+    "measured": "C=98321 P=202928 A=220748",
+    "result": "PASS",
+    "threshold": "C <= P and C <= A"
+   },
+   {
+    "check": "Conservative-role median between 50% and 80% of political-role median (PO decision 7)",
+    "id": "M1",
+    "measured": "C=94767 P=176130 (100xC=9476700, 50xP=8806500, 80xP=14090400)",
+    "result": "PASS",
+    "threshold": "50*P <= 100*C <= 80*P (inclusive)"
+   },
+   {
+    "check": "Political median highest of 3 (ties count)",
+    "id": "M2",
+    "measured": "C=94767 P=176130 A=164327",
+    "result": "PASS",
+    "threshold": "P >= C and P >= A"
+   },
+   {
+    "check": "Political survival",
+    "id": "M2",
+    "measured": "100.00%",
+    "result": "PASS",
+    "threshold": ">= 90.00%"
+   },
+   {
+    "check": "Political P10 vs Conservative P10",
+    "id": "M2",
+    "measured": "P=142583 C=90725",
+    "result": "PASS",
+    "threshold": "P >= C"
+   },
+   {
+    "check": "Aggressive P90 > Conservative P90 (PO decision 11)",
+    "id": "M3",
+    "measured": "A=204450 C=96859",
+    "result": "PASS",
+    "threshold": "A > C (strict)"
+   },
+   {
+    "check": "Aggressive max highest of 3 (ties count)",
+    "id": "M3",
+    "measured": "C=98321 P=202928 A=220748",
+    "result": "PASS",
+    "threshold": "A >= C and A >= P"
+   },
+   {
+    "check": "Aggressive-role loss rate (indicted + bankrupt) <= 20% AND Aggressive-role mean of the bottom decile < Conservative-role mean of the bottom decile (PO decision 16)",
+    "id": "M3",
+    "measured": "loss 2.00%; bottom-decile mean A=59944 C=89724",
+    "result": "PASS",
+    "threshold": "loss <= 20.00% and A bottom-decile mean < C bottom-decile mean"
+   },
+   {
+    "check": "Aggressive P10 vs Conservative P10 (informational, not a verdict row; superseded M3 clause)",
+    "id": "INFO",
+    "measured": "A P10=83337 C P10=90725",
+    "result": "INFO",
+    "threshold": "informational"
+   },
+   {
+    "check": "Frozen aggressive bot loss rate (indicted + bankrupt)",
+    "id": "M3",
+    "measured": "n/a (frozen aggressive not in run)",
+    "result": "FAIL",
+    "threshold": ">= 10.00%"
+   },
+   {
+    "check": "Aggressive runs with >= 1 divestiture",
+    "id": "M3",
+    "measured": "24.80%",
+    "result": "PASS",
+    "threshold": ">= 20.00% (no upper bound; PO decision 11)"
+   },
+   {
+    "check": "Aggressive runs with >= 1 margin-call sale",
+    "id": "M3",
+    "measured": "19.60%",
+    "result": "PASS",
+    "threshold": ">= 5.00% (PO decision 11)"
+   },
+   {
+    "check": "Aggressive bankrupt rate",
+    "id": "M3",
+    "measured": "0.00%",
+    "result": "PASS",
+    "threshold": "<= 10.00%"
+   },
+   {
+    "check": "No main bot first on all of mean/median/P10/P90/max/survival (ties count; three main bots only, sentinels excluded: spec 9.4 wording ambiguous; PO decision 11)",
+    "id": "M4",
+    "measured": "conservative=1; BR:max_median=4; BR:max_p90=2 of 6",
+    "result": "PASS",
+    "threshold": "no bot with 6 of 6"
+   },
+   {
+    "check": "Political and Aggressive roles each first on >= 1 of the 6 metrics (ties count; Conservative role exempt; PO decision 11)",
+    "id": "M4",
+    "measured": "conservative=surv_bp; BR:max_median=mean,median,p10,surv_bp; BR:max_p90=p90,max",
+    "result": "PASS",
+    "threshold": "political and aggressive roles >= 1"
+   },
+   {
+    "check": "BR:max_median top score on >= 5% of seeds (paired, ties count; PO decision 10; Conservative role exempt)",
+    "id": "M4",
+    "measured": "56.40%",
+    "result": "PASS",
+    "threshold": ">= 5.00%"
+   },
+   {
+    "check": "BR:max_p90 top score on >= 5% of seeds (paired, ties count; PO decision 10; Conservative role exempt)",
+    "id": "M4",
+    "measured": "43.60%",
+    "result": "PASS",
+    "threshold": ">= 5.00%"
+   },
+   {
+    "check": "sentinel_e median <= 1.10 x political-role (BR:max_median) median",
+    "id": "M5",
+    "measured": "120868 vs 176130 (100x120868=12086800, 110x176130=19374300)",
+    "result": "PASS",
+    "threshold": "100*sentinel <= 110*political"
+   },
+   {
+    "check": "sentinel_f median <= 1.10 x political-role (BR:max_median) median",
+    "id": "M5",
+    "measured": "131716 vs 176130 (100x131716=13171600, 110x176130=19374300)",
+    "result": "PASS",
+    "threshold": "100*sentinel <= 110*political"
+   },
+   {
+    "check": "C1 share at Q4 (always Predatory)",
+    "id": "M6",
+    "measured": "not run",
+    "result": "FAIL",
+    "threshold": "abs(delta) <= 1.00 pp"
+   },
+   {
+    "check": "C1 share at Q8 (always Predatory)",
+    "id": "M6",
+    "measured": "not run",
+    "result": "FAIL",
+    "threshold": "abs(delta) <= 1.00 pp"
+   },
+   {
+    "check": "C1 share at Q12 (always Predatory)",
+    "id": "M6",
+    "measured": "not run",
+    "result": "FAIL",
+    "threshold": "abs(delta) <= 1.00 pp"
+   }
+  ],
+  "slots": [
+   "conservative",
+   "BR:max_median",
+   "BR:max_p90"
+  ],
+  "top_score_share_bp": {
+   "BR:max_median": 5640,
+   "BR:max_p90": 4360,
+   "conservative": 0
+  }
+ },
+ "trace_summary": [
+  {
+   "best": {
+    "max_lowloss": [
+     1,
+     151024,
+     121934
+    ],
+    "max_mean": [
+     150987,
+     158278
+    ],
+    "max_median": [
+     158278,
+     84017,
+     150987
+    ],
+    "max_p10_safe": [
+     1,
+     138047,
+     147037
+    ],
+    "max_p90": [
+     188055,
+     158278
+    ]
+   },
+   "genomes": 323,
+   "seeds": "1-40",
+   "stage": "A"
+  },
+  {
+   "best": {
+    "max_lowloss": [
+     1,
+     149608,
+     124889
+    ],
+    "max_mean": [
+     146165,
+     149608
+    ],
+    "max_median": [
+     152847,
+     78223,
+     141793
+    ],
+    "max_p10_safe": [
+     1,
+     139104,
+     146051
+    ],
+    "max_p90": [
+     190101,
+     152847
+    ]
+   },
+   "genomes": 15,
+   "seeds": "1-200",
+   "stage": "B"
+  },
+  {
+   "final": [
+    168012,
+    78223,
+    154541
+   ],
+   "generations": [
+    {
+     "accepted": false,
+     "after": [
+      154439,
+      73424,
+      144076
+     ],
+     "before": [
+      154439,
+      73424,
+      144076
+     ],
+     "evaluated": 8,
+     "gen": 1
+    },
+    {
+     "accepted": true,
+     "after": [
+      162798,
+      72683,
+      145505
+     ],
+     "before": [
+      154439,
+      73424,
+      144076
+     ],
+     "evaluated": 8,
+     "gen": 2
+    },
+    {
+     "accepted": true,
+     "after": [
+      168012,
+      78223,
+      154541
+     ],
+     "before": [
+      162798,
+      72683,
+      145505
+     ],
+     "evaluated": 8,
+     "gen": 3
+    },
+    {
+     "accepted": false,
+     "after": [
+      168012,
+      78223,
+      154541
+     ],
+     "before": [
+      168012,
+      78223,
+      154541
+     ],
+     "evaluated": 8,
+     "gen": 4
+    },
+    {
+     "accepted": false,
+     "after": [
+      168012,
+      78223,
+      154541
+     ],
+     "before": [
+      168012,
+      78223,
+      154541
+     ],
+     "evaluated": 8,
+     "gen": 5
+    }
+   ],
+   "objective": "max_median",
+   "stage": "C",
+   "stop": "streak"
+  },
+  {
+   "final": [
+    188055,
+    154439
+   ],
+   "generations": [
+    {
+     "accepted": false,
+     "after": [
+      188055,
+      154439
+     ],
+     "before": [
+      188055,
+      154439
+     ],
+     "evaluated": 8,
+     "gen": 1
+    },
+    {
+     "accepted": false,
+     "after": [
+      188055,
+      154439
+     ],
+     "before": [
+      188055,
+      154439
+     ],
+     "evaluated": 8,
+     "gen": 2
+    }
+   ],
+   "objective": "max_p90",
+   "stage": "C",
+   "stop": "streak"
+  },
+  {
+   "final": [
+    165328,
+    169792
+   ],
+   "generations": [
+    {
+     "accepted": false,
+     "after": [
+      145660,
+      150157
+     ],
+     "before": [
+      145660,
+      150157
+     ],
+     "evaluated": 8,
+     "gen": 1
+    },
+    {
+     "accepted": true,
+     "after": [
+      146630,
+      151024
+     ],
+     "before": [
+      145660,
+      150157
+     ],
+     "evaluated": 8,
+     "gen": 2
+    },
+    {
+     "accepted": false,
+     "after": [
+      146630,
+      151024
+     ],
+     "before": [
+      146630,
+      151024
+     ],
+     "evaluated": 8,
+     "gen": 3
+    },
+    {
+     "accepted": true,
+     "after": [
+      155394,
+      159525
+     ],
+     "before": [
+      146630,
+      151024
+     ],
+     "evaluated": 8,
+     "gen": 4
+    },
+    {
+     "accepted": false,
+     "after": [
+      155394,
+      159525
+     ],
+     "before": [
+      155394,
+      159525
+     ],
+     "evaluated": 8,
+     "gen": 5
+    },
+    {
+     "accepted": true,
+     "after": [
+      158365,
+      164113
+     ],
+     "before": [
+      155394,
+      159525
+     ],
+     "evaluated": 8,
+     "gen": 6
+    },
+    {
+     "accepted": true,
+     "after": [
+      165328,
+      169792
+     ],
+     "before": [
+      158365,
+      164113
+     ],
+     "evaluated": 8,
+     "gen": 7
+    }
+   ],
+   "objective": "max_mean",
+   "stage": "C",
+   "stop": "generations"
+  },
+  {
+   "final": [
+    1,
+    139763,
+    146229
+   ],
+   "generations": [
+    {
+     "accepted": false,
+     "after": [
+      1,
+      139763,
+      146229
+     ],
+     "before": [
+      1,
+      139763,
+      146229
+     ],
+     "evaluated": 8,
+     "gen": 1
+    },
+    {
+     "accepted": false,
+     "after": [
+      1,
+      139763,
+      146229
+     ],
+     "before": [
+      1,
+      139763,
+      146229
+     ],
+     "evaluated": 8,
+     "gen": 2
+    }
+   ],
+   "objective": "max_p10_safe",
+   "stage": "C",
+   "stop": "streak"
+  },
+  {
+   "final": [
+    1,
+    177430,
+    140191
+   ],
+   "generations": [
+    {
+     "accepted": true,
+     "after": [
+      1,
+      151024,
+      122572
+     ],
+     "before": [
+      1,
+      150157,
+      122331
+     ],
+     "evaluated": 8,
+     "gen": 1
+    },
+    {
+     "accepted": false,
+     "after": [
+      1,
+      151024,
+      122572
+     ],
+     "before": [
+      1,
+      151024,
+      122572
+     ],
+     "evaluated": 8,
+     "gen": 2
+    },
+    {
+     "accepted": true,
+     "after": [
+      1,
+      169543,
+      146116
+     ],
+     "before": [
+      1,
+      151024,
+      122572
+     ],
+     "evaluated": 8,
+     "gen": 3
+    },
+    {
+     "accepted": false,
+     "after": [
+      1,
+      169543,
+      146116
+     ],
+     "before": [
+      1,
+      169543,
+      146116
+     ],
+     "evaluated": 8,
+     "gen": 4
+    },
+    {
+     "accepted": true,
+     "after": [
+      1,
+      177036,
+      139903
+     ],
+     "before": [
+      1,
+      169543,
+      146116
+     ],
+     "evaluated": 8,
+     "gen": 5
+    },
+    {
+     "accepted": false,
+     "after": [
+      1,
+      177036,
+      139903
+     ],
+     "before": [
+      1,
+      177036,
+      139903
+     ],
+     "evaluated": 8,
+     "gen": 6
+    },
+    {
+     "accepted": true,
+     "after": [
+      1,
+      177430,
+      140191
+     ],
+     "before": [
+      1,
+      177036,
+      139903
+     ],
+     "evaluated": 8,
+     "gen": 7
+    }
+   ],
+   "objective": "max_lowloss",
+   "stage": "C",
+   "stop": "streak"
+  },
+  {
+   "after": [
+    176268,
+    76523,
+    160933
+   ],
+   "before": [
+    168012,
+    78223,
+    154541
+   ],
+   "improved": true,
+   "neighbours": 50,
+   "stage": "C'"
+  },
+  {
+   "finalists": 7,
+   "pool": 18,
+   "seeds": "1-200",
+   "stage": "B2"
+  },
+  {
+   "finalists": 7,
+   "seeds": "1001-1500",
+   "stage": "D",
+   "validated": 7
+  },
+  {
+   "levers_ablated": 14,
+   "seeds": "1-200",
+   "stage": "E"
+  }
+ ],
+ "verdict": "BR01: AMBER (AMB-1, AMB-3)"
+}

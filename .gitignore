@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+.claude/settings.local.json
+.env*
+*.pem
+tools/mve_ref/reports/*/cache.jsonl
+.build/
