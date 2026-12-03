@@ -14,6 +14,7 @@ Files written:
   arith_vectors.json      tdiv / bp / isqrt / clamp vectors                       (S1)
   splitmix_vectors.json   bounded() and shuffle12() vectors                       (S1)
   formula_vectors.json    pure formula vectors per preset                         (S3)
+  settlement_vectors.json settlement stage vectors, pinned + seeded random states (S4)
 """
 import argparse
 import dataclasses
@@ -39,7 +40,9 @@ from rng import SplitMix64, shuffle12  # noqa: E402
 from engine import reduce  # noqa: E402
 from formulas import (doj_p, fund, lobby_di, monopoly_excess, pr_amount, quash_amount,  # noqa: E402
                       seat_price)
-from state import canonical_json, new_game, state_hash  # noqa: E402
+from state import canonical_json, new_game, state_hash, PREDATORY, GOUGE  # noqa: E402
+from settlement import (settle, update_shares, modifiers, spillover, margin_call_loop, d_max,  # noqa: E402
+                        collateral, valuations, cashflow, interest, pay_retainers)
 
 PRESETS = (("DEFAULT", DEFAULT), ("SPEC_V2", SPEC_V2))
 STATE_SEEDS = (0, 1, 2, 7, 200, 2 ** 63, 2 ** 64 - 1)
@@ -203,6 +206,155 @@ def make_formula_vectors(out):
     write(os.path.join(out, "formula_vectors.json"), dumps(result) + "\n")
 
 
+def _apply_spec(s, spec):
+    """Apply a JSON-able override spec on top of a new_game state (mirrored by SettlementTests.swift)."""
+    from dataclasses import replace
+    for k, v in spec.get("top", {}).items():
+        setattr(s, k, v)
+    for i, d in enumerate(spec.get("firms", [])):
+        for k, v in d.items():
+            setattr(s.firms[i], k, v)
+    for i, d in enumerate(spec.get("offices", [])):
+        for k, v in d.items():
+            setattr(s.offices[i], k, v)
+    if spec.get("cfg"):
+        s.cfg = replace(s.cfg, **spec["cfg"])
+    return s
+
+
+def _ev(events):
+    out = []
+    for e in events:
+        if e[0] == "sharesUpdated":
+            out.append("sharesUpdated:" + ",".join(str(x) for x in e[1]))
+        elif e[0] == "marginCallSweep":
+            out.append("sweep:%d" % e[1])
+        elif e[0] == "marginCallSold":
+            out.append("sold:%d,%d,%d" % (e[1], e[2], e[3]))
+        else:
+            out.append(e[0])
+    return out
+
+
+def _settlement_row(name, cfg, spec):
+    row = {"preset": name, "spec": spec}
+    s = _apply_spec(new_game(1, cfg), spec)
+
+    def stage(key, fn):
+        try:
+            row[key] = fn()
+        except (AssertionError, ZeroDivisionError, ValueError, IndexError):
+            row[key] = None
+
+    stage("spillover", lambda: spillover(s))
+    stage("modifiers", lambda: state_hash(modifiers(s)))
+
+    def shares():
+        ns, raw = update_shares(modifiers(s))
+        return {"state": state_hash(ns), "raw": raw}
+    stage("update_shares", shares)
+    stage("valuations", lambda: state_hash(valuations(modifiers(s))))
+    stage("cashflow", lambda: state_hash(cashflow(s)))
+    stage("interest", lambda: state_hash(interest(s)))
+    stage("pay_retainers", lambda: state_hash(pay_retainers(s)))
+    stage("collateral", lambda: collateral(s))
+    stage("d_max", lambda: d_max(s))
+
+    def loop():
+        ns, ev, it = margin_call_loop(s)
+        return {"state": state_hash(ns), "events": _ev(ev), "iters": it}
+    stage("margin_call_loop", loop)
+
+    def full():
+        ns, ev = settle(s)
+        return {"state": state_hash(ns), "canonical": canonical_json(ns), "events": _ev(ev)}
+    stage("settle", full)
+    return row
+
+
+def make_settlement_vectors(out):
+    """S4: per preset, hand-pinned boundary specs plus seeded random states. Stages that raise in Python are null.
+    States are compared by state_hash (settle also carries canonical for diagnosis)."""
+    def fm(**kw):
+        return kw
+    pinned = []
+    # U8 settlement state
+    pinned.append({"firms": [fm(stance=PREDATORY), fm(seats=1)], "top": {"debt": 5000, "cash": 4800,
+                   "influence": 19, "heat": 5}})
+    # margin-call fixtures (U13/U14 and boundaries around D_max)
+    for debt in (0, 1, 21999, 22000, 22001, 30000, 40000, 100000):
+        pinned.append({"firms": [fm(v=48000, vc=48000), fm(v=36000, vc=36000, seats=1)], "top": {"cash": 0, "debt": debt}})
+    pinned.append({"firms": [fm(v=48000, vc=48000), fm(v=36000, vc=36000, seats=1)], "top": {"cash": -500, "debt": 0}})
+    pinned.append({"firms": [fm(v=48000, vc=48000), fm(v=36000, vc=36000, seats=1)], "top": {"cash": -500, "debt": 100}})
+    pinned.append({"firms": [fm(seats=0)], "top": {"cash": -1, "debt": 0}})
+    pinned.append({"firms": [fm(seats=0)], "top": {"cash": 5, "debt": 9}})
+    pinned.append({"firms": [fm(v=7000, vc=7000, seats=1), fm(v=7000, vc=7000, seats=1)], "top": {"cash": 0, "debt": 90000}})
+    pinned.append({"firms": [fm(v=7000, vc=7000, seats=2), fm(v=7000, vc=7000, seats=2)], "top": {"cash": 0, "debt": 90000}})
+    # spillover cap and same controller
+    pinned.append({"firms": [fm(seats=0, stance=PREDATORY), fm(stance=PREDATORY), fm(stance=PREDATORY)]})
+    pinned.append({"firms": [fm(seats=0, stance=PREDATORY), fm(stance=PREDATORY), fm(stance=PREDATORY)],
+                   "cfg": {"spill_predatory_bp": -500}})
+    pinned.append({"firms": [fm(stance=PREDATORY), fm(seats=2), fm(seats=1)]})
+    # margin clamp and event mods
+    pinned.append({"firms": [fm(), fm(event_mod=-5000, event_mod_timer=1), fm(event_mod=9000, event_mod_timer=1)]})
+    pinned.append({"firms": [fm(), fm(event_mod=-5000, event_mod_timer=0), fm(event_mod=9000, event_mod_timer=0)]})
+    pinned.append({"firms": [fm(), fm(event_mod=-3000 - 2000, event_mod_timer=2), fm(event_mod=4500, event_mod_timer=1)]})
+    # senate / synergy / conglomerate / audit / ltv override
+    pinned.append({"firms": [fm(), fm(seats=2, audit_timer=1)], "offices": [{}, {}, {"held": 1}], "top": {"ltv_bp": 3500}})
+    pinned.append({"firms": [fm(), fm(seats=2), fm(seats=2)], "offices": [{}, {}, {"held": 1}]})
+    pinned.append({"firms": [fm(), fm(seats=2), fm(seats=2), fm(seats=2)]})
+    # retainers and interest, hot/cold boundary
+    pinned.append({"offices": [{"held": 1, "retainer_on": 1}, {"held": 1, "retainer_on": 1}, {"held": 1, "retainer_on": 1}],
+                   "top": {"cash": 2000}})
+    pinned.append({"offices": [{"held": 1, "retainer_on": 1}, {"held": 1, "retainer_on": 1}, {"held": 1, "retainer_on": 1}],
+                   "top": {"cash": 2310 + 3850 + 4620}})
+    pinned.append({"offices": [{"held": 1, "retainer_on": 1}, {"held": 1, "retainer_on": 0}, {"held": 0, "retainer_on": 1}],
+                   "top": {"cash": 100000}})
+    for heat in (49, 50, 51):
+        pinned.append({"top": {"debt": 1000, "heat": heat}})
+    pinned.append({"top": {"debt": 12345, "cash": -7, "heat": 50}})
+    # shares: ties, boosts, zero shares, negative pi
+    pinned.append({"firms": [fm(share=2500), fm(share=2500), fm(share=2500), fm(share=2500)]})
+    pinned.append({"firms": [fm(share=0), fm(share=0), fm(share=0), fm(share=1)]})
+    pinned.append({"firms": [fm(boost=2000, boost_timer=2), fm(boost=-9999, boost_timer=1), fm(boost=2000, boost_timer=0),
+                             fm(stance=GOUGE)]})
+    pinned.append({"firms": [fm(pi_prev=-5000, seats=3), fm(pi_prev=-1, seats=1), fm(pi_prev=0, seats=1)],
+                   "top": {"r_t": 1, "growth_bp": -10000}})
+    pinned.append({"firms": [fm(seats=1, pi_prev=-9000), fm(seats=1, pi_prev=100)], "top": {"r_t": 100000, "growth_bp": 0}})
+    pinned.append({"top": {"r_t": 0}})
+    pinned.append({"top": {"r_t": 1000000, "growth_bp": 1000}})
+    pinned.append({"top": {"r_t": 99999, "growth_bp": 1}})
+    result = {}
+    for name, cfg in PRESETS:
+        rows = [_settlement_row(name, cfg, sp) for sp in pinned]
+        rng = SplitMix64(0x5E771E ^ (1 if name == "SPEC_V2" else 0))
+
+        def r(lo, hi):
+            return lo + rng.bounded(hi - lo + 1)
+        for _ in range(200):
+            seats = [0, 0, 0, 0]
+            for _k in range(r(0, 3)):
+                seats[r(0, 3)] += 1
+            if r(0, 9) == 0:
+                seats = [r(0, 3) for _ in range(4)]
+            firms = []
+            for i in range(4):
+                v = r(0, 200000)
+                firms.append(dict(
+                    share=r(0, 6000) if r(0, 7) else 0, seats=seats[i], stance=r(0, 2),
+                    v=v, vc=v if r(0, 1) else r(0, 200000),
+                    pi_prev=r(-5000, 10000), audit_timer=r(0, 2), boost=r(-3000, 3000), boost_timer=r(0, 2),
+                    event_mod=r(-6000, 9000), event_mod_timer=r(0, 2)))
+            if sum(f["share"] for f in firms) == 0:
+                firms[r(0, 3)]["share"] = r(1, 6000)
+            offices = [{"held": r(0, 1), "retainer_on": r(0, 1)} for _ in range(3)]
+            top = {"cash": r(-20000, 60000), "debt": r(0, 150000), "heat": r(0, 120), "r_t": r(50000, 300000),
+                   "growth_bp": r(-500, 1000), "ltv_bp": (0, 0, 3500, 5000, 7000)[r(0, 4)]}
+            rows.append(_settlement_row(name, cfg, {"firms": firms, "offices": offices, "top": top}))
+        result[name] = rows
+    write(os.path.join(out, "settlement_vectors.json"), dumps(result) + "\n")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(PKG, "Fixtures"))
@@ -214,6 +366,7 @@ def main(argv=None):
     make_arith_vectors(args.out)
     make_splitmix_vectors(args.out)
     make_formula_vectors(args.out)
+    make_settlement_vectors(args.out)
     if not args.skip_stats:
         make_golden_stats(args.out)
     make_cov(args.out, args.cov_games)
