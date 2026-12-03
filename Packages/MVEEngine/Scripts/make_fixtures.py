@@ -15,6 +15,9 @@ Files written:
   splitmix_vectors.json   bounded() and shuffle12() vectors                       (S1)
   formula_vectors.json    pure formula vectors per preset                         (S3)
   settlement_vectors.json settlement stage vectors, pinned + seeded random states (S4)
+  events_vectors.json     event deck: options + resolve per card/choice, pinned + seeded states (S5)
+  offices_vectors.json    office actions, counter-lobby, loyalty, tenure per state (S6)
+  heat_vectors.json       scores, divest, timers, heat_phase with injected/drawn DOJ rolls (S6)
 """
 import argparse
 import dataclasses
@@ -41,6 +44,9 @@ from engine import reduce  # noqa: E402
 from formulas import (doj_p, fund, lobby_di, monopoly_excess, pr_amount, quash_amount,  # noqa: E402
                       seat_price)
 from state import canonical_json, new_game, state_hash, PREDATORY, GOUGE  # noqa: E402
+import events as ref_events  # noqa: E402
+import offices as ref_offices  # noqa: E402
+import heat as ref_heat  # noqa: E402
 from settlement import (settle, update_shares, modifiers, spillover, margin_call_loop, d_max,  # noqa: E402
                         collateral, valuations, cashflow, interest, pay_retainers)
 
@@ -355,6 +361,216 @@ def make_settlement_vectors(out):
     write(os.path.join(out, "settlement_vectors.json"), dumps(result) + "\n")
 
 
+# ---------------------------------------------------------------- S5/S6 shared helpers
+
+def _state_from(spec, cfg):
+    """new_game(seed) + override spec (top/firms/offices/pr_log); mirrored by StateSpec.swift in the tests.
+    rng_hex (hex string) sets rng_state because JSON numbers above 2^63 are awkward in Swift."""
+    s = _apply_spec(new_game(spec.get("seed", 1), cfg), spec)
+    if "rng_hex" in spec:
+        s.rng_state = int(spec["rng_hex"], 16)
+    return s
+
+
+def _fmt(x):
+    if isinstance(x, bool):
+        return "true" if x else "false"
+    return str(x)
+
+
+def _tag(e):
+    """Render a reference event tuple like Event.tag in Events.swift."""
+    if e[0] in ("sharesUpdated", "marginCallSweep", "marginCallSold"):
+        return _ev([e])[0]
+    if len(e) == 1:
+        return e[0]
+    return e[0] + ":" + ",".join(_fmt(x) for x in e[1:])
+
+
+def _tags(events):
+    return [_tag(e) for e in events]
+
+
+def _res(fn):
+    """Run a reference call returning (state, events[, ...]); fold a Rejected into {"r": reason}.
+    Other reference errors (asserts etc.) give None so Swift skips the row (Swift would trap there)."""
+    try:
+        out = fn()
+    except ref_offices.Rejected as e:
+        return {"r": e.reason}
+    except (AssertionError, ZeroDivisionError, ValueError, IndexError, TypeError):
+        return None
+    return {"h": state_hash(out[0]), "ev": _tags(out[1])}
+
+
+def _rand_spec(rng):
+    """A rich seeded state spec covering every field the S5/S6 functions read."""
+    def r(lo, hi):
+        return lo + rng.bounded(hi - lo + 1)
+    seats = [0, 0, 0, 0]
+    for _k in range(r(0, 3)):
+        seats[r(0, 3)] += 1
+    if r(0, 5) == 0:
+        seats = [r(0, 3) for _ in range(4)]
+    firms = []
+    for i in range(4):
+        v = r(0, 200000)
+        firms.append(dict(
+            share=r(0, 6000) if r(0, 7) else 0, seats=seats[i], stance=r(0, 2), v=v,
+            vc=v if r(0, 1) else r(0, 200000), fund=r(0, 150000), pi_prev=r(-5000, 10000),
+            audit_timer=r(0, 3), defense_timer=r(0, 3), divest_lock=r(0, 4), ever_divested=r(0, 1),
+            boost=r(-3000, 3000), boost_timer=r(0, 2), event_mod=r(-600, 900), event_mod_timer=r(0, 3)))
+    if sum(f["share"] for f in firms) == 0:
+        firms[r(0, 3)]["share"] = r(1, 6000)
+    offices = [dict(held=r(0, 1), loyalty=r(0, 100), retainer_on=r(0, 1), paid=r(0, 1), tenure=r(0, 12),
+                    cooldown=r(0, 3), uses=r(0, 3), used_this_q=r(0, 1)) for _ in range(3)]
+    q = r(1, 12)
+    heat = (r(0, 110), r(75, 105), r(0, 12))[r(0, 2)]
+    top = {"cash": (r(-3000, 60000), r(3000, 9000), r(0, 30000))[r(0, 2)], "debt": r(0, 80000),
+           "influence": r(0, 100), "heat": heat, "q": q, "ap": r(0, 2), "growth_bp": r(0, 1000),
+           "growth_timer": r(0, 2), "ltv_bp": (0, 0, 3500, 5000)[r(0, 3)], "ltv_timer": r(0, 2),
+           "s_ctrl_last": r(0, 10000), "quash_uses": r(0, 3), "subsidy_uses": r(0, 2), "r_t": r(50000, 300000),
+           "pr_log": [k for k in range(0, q + 1) if r(0, 2) == 0], "finance_actions": r(0, 16)}
+    return {"seed": r(0, 1000), "rng_hex": hx(rng.next()), "firms": firms, "offices": offices, "top": top}
+
+
+def _pinned_specs():
+    def fm(**kw):
+        return kw
+    p = [{}]
+    for cash in (-1, 0, 2999, 3000, 3001, 3999, 4000, 4001, 4999, 5000, 5001):
+        p.append({"top": {"cash": cash}})
+    for debt in (0, 1, 9999, 10000, 10001, 20000, 123456):
+        p.append({"top": {"debt": debt, "cash": 20000}})
+        p.append({"top": {"debt": debt, "cash": bp(debt, 500)}})
+        p.append({"top": {"debt": debt, "cash": max(0, bp(debt, 500) - 1)}})
+    for infl in (0, 4, 5, 9, 10, 11, 88, 89, 94, 95, 100):
+        p.append({"top": {"influence": infl}})
+    for heat in (0, 1, 2, 5, 6, 7, 8, 9, 99, 100):
+        p.append({"top": {"heat": heat}})
+    p.append({"firms": [fm(seats=2), fm(seats=2), fm(seats=2), fm(seats=2)]})            # no independent (card 11)
+    p.append({"firms": [fm(seats=3), fm(seats=2), fm(seats=2), fm(seats=3)]})
+    p.append({"firms": [fm(seats=0, share=3000), fm(seats=0, share=3000), fm(seats=1, share=3000), fm(seats=0, share=3000)]})
+    p.append({"firms": [fm(seats=2, share=1), fm(seats=1, share=2), fm(seats=0, share=3), fm(seats=0, share=3)]})
+    p.append({"firms": [fm(seats=2, boost=500, boost_timer=2, event_mod=-100, event_mod_timer=1),
+                        fm(seats=2, boost=500, boost_timer=0, event_mod=-100, event_mod_timer=0),
+                        fm(seats=0, boost=-700, boost_timer=1, event_mod=50, event_mod_timer=3),
+                        fm(seats=1, boost=9, boost_timer=0, event_mod=9, event_mod_timer=0)]})
+    p.append({"offices": [{"held": 1, "loyalty": 5}, {"held": 0, "loyalty": 50}, {"held": 1, "loyalty": 100}]})
+    p.append({"offices": [{"held": 1, "loyalty": 0}, {"held": 1, "loyalty": 10}, {"held": 1, "loyalty": 11}]})
+    return p
+
+
+def _gen_specs(tag_seed, n_rand):
+    out = _pinned_specs()
+    rng = SplitMix64(tag_seed)
+    for _ in range(n_rand):
+        out.append(_rand_spec(rng))
+    return out
+
+
+def make_events_vectors(out):
+    """S5: options + resolve for every card, both choices, per preset. Resolve of a choice that is not
+    offered raises ValueError in Python -> "err" (Swift traps, so the test only calls offered choices)."""
+    specs = _gen_specs(0xE7E7, 120)
+    result = {}
+    for name, cfg in PRESETS:
+        rows = []
+        for spec in specs:
+            s = _state_from(spec, cfg)
+            cards = []
+            for card in range(1, 13):
+                row = {"card": card, "opts": ref_events.options(s, card), "res": {}}
+                for ch in ("A", "B"):
+                    try:
+                        ns, evs = ref_events.resolve(s, card, ch)
+                        row["res"][ch] = {"h": state_hash(ns), "ev": _tags(evs)}
+                    except ValueError:
+                        row["res"][ch] = {"err": 1}
+                cards.append(row)
+            rows.append({"spec": spec, "cards": cards})
+        result[name] = rows
+    write(os.path.join(out, "events_vectors.json"), dumps(result) + "\n")
+
+
+def make_offices_vectors(out):
+    specs = _gen_specs(0x0FF1CE, 150)
+    result = {}
+    for name, cfg in PRESETS:
+        rows = []
+        for spec in specs:
+            s = _state_from(spec, cfg)
+            ops = []
+            for o in (-1, 0, 1, 2, 3):
+                ops.append(["capture", [o], _res(lambda o=o: ref_offices.capture(s, o))])
+                ops.append(["reinforce", [o], _res(lambda o=o: ref_offices.reinforce(s, o))])
+                for on in (False, True):
+                    ops.append(["set_retainer", [o, on], _res(lambda o=o, on=on: ref_offices.set_retainer(s, o, on))])
+                for tgt in (None, -1, 0, 1, 2, 3, 4):
+                    ops.append(["use_power", [o, tgt], _res(lambda o=o, tgt=tgt: ref_offices.use_power(s, o, tgt))])
+            for x in (-5, 0, 999, 1000, 1001, 4000, 15000, max(0, s.cash), s.cash + 1, 20000, 60000):
+                ops.append(["lobby", [x], _res(lambda x=x: ref_offices.lobby(s, x))])
+            ops.append(["pr_spin", [], _res(lambda: ref_offices.pr_spin(s))])
+            ops.append(["counter_lobby", [], _res(lambda: ref_offices.counter_lobby(s))])
+            ns, evs, lost = ref_offices.loyalty_decay_and_loss(s)
+            ops.append(["loyalty_decay_and_loss", [], {"h": state_hash(ns), "ev": _tags(evs), "lost": lost}])
+            ops.append(["tenure_tick", [], {"h": state_hash(ref_offices.tenure_tick(s)), "ev": []}])
+            rows.append({"spec": spec, "ops": ops})
+        result[name] = rows
+    write(os.path.join(out, "offices_vectors.json"), dumps(result) + "\n")
+
+
+def make_heat_vectors(out):
+    specs = _gen_specs(0x4EA7, 200)
+    # heat_phase boundary specs: DOJ p reachable (heat 79..86), with and without AG, controlled share high
+    for hv in (62, 63, 64, 79, 80, 81, 83, 86, 96, 97, 98, 99, 100, 101, 102, 103):
+        for ag in (0, 1):
+            specs.append({"top": {"heat": hv, "q": 1, "cash": 20000},
+                          "offices": [{}, {"held": ag, "loyalty": 100, "paid": ag}, {}]})
+    specs.append({"top": {"heat": 83, "q": 12}, "offices": [{}, {}, {"tenure": 3}]})
+    specs.append({"top": {"heat": 83, "q": 1, "debt": 30000, "cash": 20000}})
+    specs.append({"top": {"heat": 83, "q": 1, "debt": 5000}})
+    specs.append({"top": {"heat": 83, "q": 1}, "firms": [{"seats": 0}]})
+    specs.append({"top": {"heat": 103, "q": 1, "debt": 200000}, "offices": [{"tenure": 1}, {}, {}]})
+    result = {}
+    for name, cfg in PRESETS:
+        rows = []
+        for spec in specs:
+            s = _state_from(spec, cfg)
+            s.phase = "heatDoj"
+            row = {"spec": spec}
+            try:
+                row["position_score"] = ref_heat.position_score(s)
+                row["lost_run_score"] = ref_heat.lost_run_score(s)
+                row["final_score"] = ref_heat.final_score(s)
+                row["controlled_share"] = ref_heat.controlled_share(s)
+            except (AssertionError, ZeroDivisionError, ValueError, IndexError):
+                pass
+            ds, dev, di = ref_heat.divest(s)
+            row["divest"] = {"h": state_hash(ds), "ev": _tags(dev), "i": di}
+            row["decrement"] = [[list(sf), list(so), state_hash(ref_heat.decrement_timers(s, sf, so))]
+                                for sf, so in (((), ()), ((0,), (1,)), ((2, 3), (0, 2)))]
+            rolls = [None, 0, 1, 9999]
+            try:
+                _hs, hev = ref_heat.heat_phase(s, r=0)
+                for e in hev:
+                    if e[0] == "dojRoll":
+                        rolls += [max(0, e[1] - 1), e[1], e[1] + 1]
+            except (AssertionError, ZeroDivisionError, ValueError, IndexError):
+                pass
+            hp = []
+            for rv in rolls:
+                try:
+                    ns, evs = ref_heat.heat_phase(s, r=rv)
+                except (AssertionError, ZeroDivisionError, ValueError, IndexError):
+                    continue
+                hp.append({"r": rv, "h": state_hash(ns), "ev": _tags(evs)})
+            row["heat_phase"] = hp
+            rows.append(row)
+        result[name] = rows
+    write(os.path.join(out, "heat_vectors.json"), dumps(result) + "\n")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(PKG, "Fixtures"))
@@ -367,6 +583,9 @@ def main(argv=None):
     make_splitmix_vectors(args.out)
     make_formula_vectors(args.out)
     make_settlement_vectors(args.out)
+    make_events_vectors(args.out)
+    make_offices_vectors(args.out)
+    make_heat_vectors(args.out)
     if not args.skip_stats:
         make_golden_stats(args.out)
     make_cov(args.out, args.cov_games)
