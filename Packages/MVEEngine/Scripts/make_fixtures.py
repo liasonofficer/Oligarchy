@@ -41,6 +41,7 @@ from randplay import RandomPlayer  # noqa: E402
 from report import bottom_decile_mean, score_stats  # noqa: E402
 from rng import SplitMix64, shuffle12  # noqa: E402
 from engine import reduce  # noqa: E402
+import engine as ref_engine  # noqa: E402
 from formulas import (doj_p, fund, lobby_di, monopoly_excess, pr_amount, quash_amount,  # noqa: E402
                       seat_price)
 from state import canonical_json, new_game, state_hash, PREDATORY, GOUGE  # noqa: E402
@@ -571,6 +572,92 @@ def make_heat_vectors(out):
     write(os.path.join(out, "heat_vectors.json"), dumps(result) + "\n")
 
 
+def _engine_ops(s):
+    """Action lists for one state: every verb with in-range, boundary and hostile arguments, plus malformed."""
+    big = [2 ** 63 - 1, -2 ** 63, 10 ** 12, -10 ** 12]
+    ops = [["chooseEvent", c] for c in ("A", "B", "C", "", "a")]
+    for f in (-1, 0, 1, 2, 3, 4) + tuple(big):
+        for st in (0, 1, 2, 3, -1, 2 ** 63 - 1):
+            if f in (0, 1, 2, 3) or st == 0:
+                ops.append(["setStance", f, st])
+    for o in (-1, 0, 1, 2, 3) + tuple(big):
+        for on in (True, False, 0, 1, 2):
+            if o in (0, 1, 2) or on is True:
+                ops.append(["setRetainer", o, on])
+    try:
+        from settlement import d_max as _dm
+        room = max(0, _dm(s) - s.debt)
+    except Exception:
+        room = 0
+    for k in (-1, 0, 1, 2, room, room + 1, 5000, 16000, 16001, s.cash, s.debt, s.cash + 1) + tuple(big):
+        ops.append(["borrow", k])
+        ops.append(["repay", k])
+    for x in (-5, 0, 999, 1000, 1001, 4000, 15000, max(0, s.cash), s.cash + 1, 20000, 60000) + tuple(big):
+        ops.append(["lobby", x])
+    for i in (-1, 0, 1, 2, 3, 4) + tuple(big):
+        ops.append(["buySeat", i])
+    for o in (-1, 0, 1, 2, 3) + tuple(big):
+        ops.append(["captureOffice", o])
+        ops.append(["reinforce", o])
+        ops.append(["usePower", o])
+        for t in (None, -1, 0, 1, 2, 3, 4) + tuple(big[:2]):
+            ops.append(["usePower", o, t])
+    ops += [["prSpin"], ["endFinance"], ["endActions"], ["advance"]]
+    ops += [[], ["nope"], ["borrow"], ["borrow", True], ["borrow", "1"], ["borrow", 1, 2], [1], ["chooseEvent"],
+            ["chooseEvent", 1], ["setRetainer", 0, 2], ["setRetainer", 0, "x"], ["setRetainer", 0, None],
+            ["endFinance", 1], ["prSpin", 0], ["usePower"], ["usePower", 0, 1, 2], ["usePower", 0, "x"],
+            ["usePower", True], ["setStance", 0], ["setStance", True, 0], ["lobby", None], [None],
+            [["borrow", 1]], ["endActions", None], ["advance", 1]]
+    return ops
+
+
+def _engine_res(s, action):
+    try:
+        ns, evs = ref_engine.reduce(s, action)
+    except Exception:
+        return None
+    r = [e[1] for e in evs if e[0] == "rejected"]
+    if r:
+        assert len(evs) == 1 and state_hash(ns) == state_hash(s)
+        return {"r": r[0]}
+    return {"h": state_hash(ns), "ev": _tags(evs)}
+
+
+def make_engine_vectors(out):
+    """reduce() per phase with every verb of that phase (plus a few wrong-phase and malformed actions) and
+    hostile arguments (S7). Python errors give None (the Swift test skips them)."""
+    from dataclasses import replace
+    allowed = {
+        "event": ("chooseEvent",),
+        "finance": ("setStance", "setRetainer", "borrow", "repay", "endFinance"),
+        "actions": ("lobby", "buySeat", "captureOffice", "reinforce", "usePower", "prSpin", "endActions",
+                    "advance"),
+    }
+    specs = _gen_specs(0xE46, 40)
+    result = {}
+    for name, cfg in PRESETS:
+        rows = []
+        for n, spec in enumerate(specs):
+            for phase in ("event", "finance", "actions", "heatDoj", "runOver", "settlement")[: 3 + (n % 4)]:
+                for cal in ((False, True) if (n + len(phase)) % 6 == 0 else (False,)):
+                    s = _state_from(spec, cfg)
+                    s.phase = phase
+                    if phase == "event" and n % 3 == 0:
+                        s.q = 0
+                    if cal:
+                        s.cfg = replace(s.cfg, calibration=True)
+                    ops = []
+                    for k, a in enumerate(_engine_ops(s)):
+                        verb = a[0] if a and isinstance(a[0], str) else None
+                        if phase in allowed and (verb in allowed[phase] or verb is None or k % 9 == 0):
+                            ops.append({"a": a, "res": _engine_res(s, a)})
+                        elif phase not in allowed and k % 23 == 0:
+                            ops.append({"a": a, "res": _engine_res(s, a)})
+                    rows.append({"spec": spec, "phase": phase, "q": s.q, "calibration": cal, "ops": ops})
+        result[name] = rows
+    write(os.path.join(out, "engine_vectors.json"), dumps(result) + "\n")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(PKG, "Fixtures"))
@@ -586,6 +673,7 @@ def main(argv=None):
     make_events_vectors(args.out)
     make_offices_vectors(args.out)
     make_heat_vectors(args.out)
+    make_engine_vectors(args.out)
     if not args.skip_stats:
         make_golden_stats(args.out)
     make_cov(args.out, args.cov_games)

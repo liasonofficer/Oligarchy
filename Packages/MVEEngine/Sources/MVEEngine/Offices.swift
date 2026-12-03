@@ -27,6 +27,22 @@ public enum RejectReason: String, Error, Sendable, Equatable {
     case powerCapReached
     case badTarget
     case targetControlled
+    // Engine-level reasons (S7). Raw strings equal tools/mve_ref/engine.py.
+    case malformedAction
+    case wrongPhase
+    case choiceNotOffered
+    case badFirm
+    case badStance
+    case firmNotControlled
+    case borrowOutOfRange
+    case repayOutOfRange
+    case allSeatsHeld
+    case divestLock
+    case noActionPoints
+    case financeCapReached
+    // Swift-only guards (the reference has no equivalent: it would raise or use big integers).
+    case malformedState  // state arrays/deck/card do not have the shape the rules need
+    case amountTooLarge  // a lobby spend whose product would overflow Int64
 }
 
 private func checkOffice(_ o: Int) throws(RejectReason) {

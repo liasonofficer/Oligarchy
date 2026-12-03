@@ -45,6 +45,15 @@ public enum Event: Sendable, Equatable {
     case runLost(String)
     case runOver(Int)
     case settle(SettleEvent)
+    // Engine events (S7)
+    case eventDrawn(card: Int, choice: EventChoice)
+    case stanceSet(firm: Int, stance: Int)
+    case borrowed(Int)
+    case repaid(Int)
+    case financeEnded
+    case seatBought(firm: Int, seatNo: Int, price: Int)
+    case controlGained(Int)
+    case rejected(RejectReason)
 
     /// "name:arg,arg" text (bools as true/false); settlement events use the sweep/sold forms.
     public var tag: String {
@@ -66,6 +75,14 @@ public enum Event: Sendable, Equatable {
         case .runLost(let r): return "runLost:\(r)"
         case .runOver(let s): return "runOver:\(s)"
         case .settle(let e): return e.tag
+        case .eventDrawn(let c, let ch): return "eventDrawn:\(c),\(ch.rawValue)"
+        case .stanceSet(let f, let st): return "stanceSet:\(f),\(st)"
+        case .borrowed(let k): return "borrowed:\(k)"
+        case .repaid(let k): return "repaid:\(k)"
+        case .financeEnded: return "financeEnded"
+        case .seatBought(let f, let n, let p): return "seatBought:\(f),\(n),\(p)"
+        case .controlGained(let f): return "controlGained:\(f)"
+        case .rejected(let r): return "rejected:\(r.rawValue)"
         }
     }
 }
