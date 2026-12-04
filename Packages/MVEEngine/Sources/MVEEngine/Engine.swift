@@ -452,7 +452,7 @@ private func lobbyFits(_ x: Int, _ s: GameState) -> Bool {
 }
 
 /// Spec 6.10 step 4: independent stances (6.2), then the C4 counter-lobby (A9).
-public func aiRivals(_ state: GameState) -> (GameState, [Event]) {
+func aiRivals(_ state: GameState) -> (GameState, [Event]) {
     var s = state
     let cfg = s.cfg
     for i in 0..<s.firms.count where s.firms[i].seats < 2 {
@@ -470,7 +470,7 @@ public func aiRivals(_ state: GameState) -> (GameState, [Event]) {
 /// Phases 4-6 atomically: aiRivals -> settlement -> heatDoj. Bankruptcy ends the run with no Heat phase and
 /// no DOJ draw (A3). heatPhase is only reached from phase heatDoj, after a non-bankrupt settlement, and always
 /// draws its own roll (r = nil).
-public func runAutoPhases(_ state: GameState) -> (GameState, [Event]) {
+func runAutoPhases(_ state: GameState) -> (GameState, [Event]) {
     var s = state
     var ev: [Event] = []
     s.phase = .aiRivals
@@ -539,7 +539,7 @@ private func dispatch(_ state: GameState, _ a: Action) throws(RejectReason) -> (
 }
 
 /// Pure reducer. A rejected action returns `state` unchanged and [.rejected(reason)].
-public func reduce(_ state: GameState, _ action: Action) -> (GameState, [Event]) {
+func reduce(_ state: GameState, _ action: Action) -> (GameState, [Event]) {
     if !shapeOK(state) { return rejected(state, .malformedState) }
     if !action.allowed(in: state.phase) { return rejected(state, .wrongPhase) }
     do {
@@ -551,13 +551,13 @@ public func reduce(_ state: GameState, _ action: Action) -> (GameState, [Event])
 
 /// Reducer entry for an untyped action list (golden lines, UI bridges). Unknown verbs, wrong arity or
 /// wrong argument kinds are rejected as malformedAction and leave the state unchanged.
-public func reduce(_ state: GameState, raw: [JSONScalar]) -> (GameState, [Event]) {
+func reduce(_ state: GameState, raw: [JSONScalar]) -> (GameState, [Event]) {
     guard let a = Action.parse(raw) else { return rejected(state, .malformedAction) }
     return reduce(state, a)
 }
 
 /// Replay an action list from a seed. Returns (final state, all events).
-public func replay(seed: UInt64, actions: [Action], config: Config = .default, deck: [Int]? = nil) -> (GameState, [Event]) {
+func replay(seed: UInt64, actions: [Action], config: Config = .default, deck: [Int]? = nil) -> (GameState, [Event]) {
     var s = newGame(seed: seed, config: config, deck: deck)
     var log: [Event] = []
     for a in actions {
@@ -569,7 +569,7 @@ public func replay(seed: UInt64, actions: [Action], config: Config = .default, d
 }
 
 /// Replay untyped action lists (same rejection behaviour as reduce(_:raw:)).
-public func replay(seed: UInt64, rawActions: [[JSONScalar]], config: Config = .default, deck: [Int]? = nil) -> (GameState, [Event]) {
+func replay(seed: UInt64, rawActions: [[JSONScalar]], config: Config = .default, deck: [Int]? = nil) -> (GameState, [Event]) {
     var s = newGame(seed: seed, config: config, deck: deck)
     var log: [Event] = []
     for a in rawActions {

@@ -36,7 +36,7 @@ private func arrayJSON(_ parts: [String]) -> String {
     return s + "]"
 }
 
-public func canonicalJSON(_ st: GameState) -> String {
+func canonicalJSON(_ st: GameState) -> String {
     var s = "{"
     s += "\"ap\":\(st.ap),\"bankrupt\":\(st.bankrupt),\"cash\":\(st.cash),\"debt\":\(st.debt),"
     s += "\"deck\":\(ints(st.deck)),\"deck_pos\":\(st.deckPos),\"doj_rolls\":\(st.dojRolls),"
@@ -53,7 +53,7 @@ public func canonicalJSON(_ st: GameState) -> String {
 }
 
 /// Lowercase hex SHA-256 of the canonical JSON.
-public func stateHash(_ st: GameState) -> String {
+func stateHash(_ st: GameState) -> String {
     let digest = SHA256.hash(data: Data(canonicalJSON(st).utf8))
     var out = ""
     for b in digest {
@@ -64,7 +64,7 @@ public func stateHash(_ st: GameState) -> String {
 }
 
 /// Lowercase hex SHA-256 of `cfg.canonicalDump()` (save-format configDigest, plan §3).
-public func configDigest(_ cfg: Config) -> String {
+func configDigest(_ cfg: Config) -> String {
     let digest = SHA256.hash(data: Data(cfg.canonicalDump().utf8))
     var out = ""
     for b in digest {

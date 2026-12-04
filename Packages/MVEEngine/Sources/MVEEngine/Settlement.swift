@@ -6,7 +6,7 @@
 //  - seats are >= 0; updateShares needs a positive total weight (shares >= 0, not all zero).
 //  - products stay inside Int64 (bp/Arith trap on overflow, the twin of the reference's int64 guard).
 
-public let maxLoopIterations = 25
+let maxLoopIterations = 25
 
 public enum SettleEvent: Sendable, Equatable {
     case sharesUpdated([Int])
@@ -30,7 +30,7 @@ public func stanceMod(_ stance: Int, _ cfg: Config) -> Int {
 }
 
 /// Per-firm spillover (bp, <= 0). A Predatory firm hits every firm not under the same controller.
-public func spillover(_ state: GameState) -> [Int] {
+func spillover(_ state: GameState) -> [Int] {
     let cfg = state.cfg
     var out: [Int] = []
     for j in 0..<state.firms.count {
@@ -46,7 +46,7 @@ public func spillover(_ state: GameState) -> [Int] {
 }
 
 /// Spec 6.10 step 5.2: compute M_i for every firm and store it in firm.margin.
-public func modifiers(_ state: GameState) -> GameState {
+func modifiers(_ state: GameState) -> GameState {
     var s = state
     let cfg = s.cfg
     let spill = spillover(s)
@@ -67,7 +67,7 @@ public func modifiers(_ state: GameState) -> GameState {
 }
 
 /// Spec 6.3. Returns the new state and the raw (pre-pull) shares. Needs a positive total weight.
-public func updateShares(_ state: GameState) -> (GameState, [Int]) {
+func updateShares(_ state: GameState) -> (GameState, [Int]) {
     var s = state
     let cfg = s.cfg
     var w: [Int] = []
@@ -101,7 +101,7 @@ public func updateShares(_ state: GameState) -> (GameState, [Int]) {
 }
 
 /// Spec 6.10 step 5.4 using firm.margin and the new shares. Sets piPrev := pi afterwards.
-public func valuations(_ state: GameState) -> GameState {
+func valuations(_ state: GameState) -> GameState {
     var s = state
     let cfg = s.cfg
     for i in 0..<s.firms.count {
@@ -119,7 +119,7 @@ public func valuations(_ state: GameState) -> GameState {
 }
 
 /// Spec 6.4: controlled seats/3 of Pi (signed); minority 25% payout, /3.
-public func cashflow(_ state: GameState) -> GameState {
+func cashflow(_ state: GameState) -> GameState {
     var s = state
     let cfg = s.cfg
     for f in s.firms {
@@ -132,7 +132,7 @@ public func cashflow(_ state: GameState) -> GameState {
     return s
 }
 
-public func interest(_ state: GameState) -> GameState {
+func interest(_ state: GameState) -> GameState {
     var s = state
     let rate = s.heat >= s.cfg.seatHotHeat ? s.cfg.interestHotBp : s.cfg.interestBp
     s.cash -= bp(s.debt, rate)
@@ -140,7 +140,7 @@ public func interest(_ state: GameState) -> GameState {
 }
 
 /// Office order; pay only if held, toggled on and affordable. Skipped otherwise (no debt).
-public func payRetainers(_ state: GameState) -> GameState {
+func payRetainers(_ state: GameState) -> GameState {
     var s = state
     for i in 0..<s.offices.count {
         s.offices[i].paid = 0
@@ -180,7 +180,7 @@ private func pickSale(_ state: GameState) -> Int {
 
 /// Spec 6.6 exactly. Returns (state, events, iterations); iterations = sweeps + sales (A4).
 /// Traps if the iteration bound (25) is exceeded, like the reference assert.
-public func marginCallLoop(_ state: GameState) -> (GameState, [SettleEvent], Int) {
+func marginCallLoop(_ state: GameState) -> (GameState, [SettleEvent], Int) {
     var s = state
     let cfg = s.cfg
     var events: [SettleEvent] = []
@@ -216,7 +216,7 @@ public func marginCallLoop(_ state: GameState) -> (GameState, [SettleEvent], Int
 }
 
 /// Spec 6.10 step 5 in order. No Heat/DOJ, actions or events.
-public func settle(_ state: GameState) -> (GameState, [SettleEvent]) {
+func settle(_ state: GameState) -> (GameState, [SettleEvent]) {
     var s = state
     s.rT = bp(s.rT, 10000 + s.growthBp)  // 5.1
     s = modifiers(s)                      // 5.2

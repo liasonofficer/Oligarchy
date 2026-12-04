@@ -136,7 +136,7 @@ private func addMod(_ f: inout Firm, _ amount: Int, _ timer: Int) {
 
 /// Apply card `card` with `choice`. Returns the new state and [.event(card, choice)] (choice after the
 /// card-12 mapping). Input is a value, never mutated. See the file header for preconditions.
-public func resolveEvent(_ state: GameState, card: Int, choice requested: EventChoice) -> (GameState, [Event]) {
+func resolveEvent(_ state: GameState, card: Int, choice requested: EventChoice) -> (GameState, [Event]) {
     precondition(card >= 1 && card <= 12, "unknown card")
     let choice: EventChoice = card == 12 ? .a : requested
     precondition(eventOptions(state, card).contains(choice), "choice not offered")

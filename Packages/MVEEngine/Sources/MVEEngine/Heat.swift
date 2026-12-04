@@ -50,7 +50,7 @@ private func pickDivestFirm(_ state: GameState) -> Int? {
 }
 
 /// Spec 6.8 Divestiture. Returns (state, events, firm index or nil). A6: no seats, no effect.
-public func divest(_ state: GameState) -> (GameState, [Event], Int?) {
+func divest(_ state: GameState) -> (GameState, [Event], Int?) {
     guard let i = pickDivestFirm(state) else { return (state, [], nil) }
     var s = state
     let cfg = s.cfg
@@ -68,7 +68,7 @@ public func divest(_ state: GameState) -> (GameState, [Event], Int?) {
 
 /// Spec 6.10 step 6.6 with A1: timers set during this Heat phase are not decremented now (skipFirms for
 /// divestLock, skipOffices for cooldown). Quarter-scoped overrides are cleared once their timer is spent.
-public func decrementTimers(_ state: GameState, skipFirms: [Int] = [], skipOffices: [Int] = []) -> GameState {
+func decrementTimers(_ state: GameState, skipFirms: [Int] = [], skipOffices: [Int] = []) -> GameState {
     var s = state
     let cfg = s.cfg
     for i in 0..<s.firms.count {
@@ -104,7 +104,7 @@ private func lose(_ state: GameState, _ events: [Event], _ reason: String) -> (G
 /// Spec 6.10 step 6 in order. `r` is an injectable DOJ roll in 0..<10000 (nil: one bounded(10000) draw from
 /// the state RNG, A3). An injected r is not range-checked (the reference does not either) and leaves the RNG
 /// untouched. Returns (state, events).
-public func heatPhase(_ state: GameState, r injected: Int? = nil) -> (GameState, [Event]) {
+func heatPhase(_ state: GameState, r injected: Int? = nil) -> (GameState, [Event]) {
     var s = state
     let cfg = s.cfg
     var ev: [Event] = []

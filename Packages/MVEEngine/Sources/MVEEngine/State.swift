@@ -12,75 +12,75 @@ public enum Phase: String, Sendable, Equatable {
 }
 
 public struct Firm: Sendable, Equatable {
-    public var share = 0
-    public var seats = 0
-    public var stance = stanceStandard
-    public var margin = 0
-    public var rev = 0
-    public var pi = 0
-    public var piPrev = 0
-    public var piBar = 0
-    public var v = 0
-    public var vc = 0
-    public var fund = 0
-    public var auditTimer = 0
-    public var defenseTimer = 0
-    public var divestLock = 0
-    public var everDivested = 0
-    public var boost = 0
-    public var boostTimer = 0
-    public var eventMod = 0
-    public var eventModTimer = 0
-    public init() {}
+    public internal(set) var share = 0
+    public internal(set) var seats = 0
+    public internal(set) var stance = stanceStandard
+    public internal(set) var margin = 0
+    public internal(set) var rev = 0
+    public internal(set) var pi = 0
+    public internal(set) var piPrev = 0
+    public internal(set) var piBar = 0
+    public internal(set) var v = 0
+    public internal(set) var vc = 0
+    public internal(set) var fund = 0
+    public internal(set) var auditTimer = 0
+    public internal(set) var defenseTimer = 0
+    public internal(set) var divestLock = 0
+    public internal(set) var everDivested = 0
+    public internal(set) var boost = 0
+    public internal(set) var boostTimer = 0
+    public internal(set) var eventMod = 0
+    public internal(set) var eventModTimer = 0
+    init() {}
 }
 
 public struct Office: Sendable, Equatable {
-    public var held = 0
-    public var loyalty = 0
-    public var retainerOn = 0
-    public var paid = 0
-    public var tenure = 0
-    public var cooldown = 0
-    public var uses = 0
-    public var usedThisQ = 0
-    public init() {}
+    public internal(set) var held = 0
+    public internal(set) var loyalty = 0
+    public internal(set) var retainerOn = 0
+    public internal(set) var paid = 0
+    public internal(set) var tenure = 0
+    public internal(set) var cooldown = 0
+    public internal(set) var uses = 0
+    public internal(set) var usedThisQ = 0
+    init() {}
 }
 
 public struct GameState: Sendable, Equatable {
-    public var seed: UInt64 = 0
-    public var rngState: UInt64 = 0
-    public var deck: [Int] = []
-    public var deckPos = 0
-    public var phase: Phase = .event
-    public var q = 0
-    public var ap = 2
-    public var financeActions = 0
-    public var rT = 0
-    public var growthBp = 0
-    public var growthTimer = 0
-    public var cash = 0
-    public var debt = 0
-    public var influence = 0
-    public var heat = 0
-    public var ltvBp = 0
-    public var ltvTimer = 0
-    public var sCtrlLast = 0
-    public var bankrupt = 0
-    public var firms: [Firm] = []
-    public var offices: [Office] = []
-    public var quashUses = 0
-    public var subsidyUses = 0
-    public var prLog: [Int] = []
-    public var eventLog: [Int] = []
-    public var indicted = 0
-    public var score = 0
-    public var dojRolls = 0
-    public var cfg = Config.default
-    public init() {}
+    var seed: UInt64 = 0
+    var rngState: UInt64 = 0
+    var deck: [Int] = []
+    var deckPos = 0
+    public internal(set) var phase: Phase = .event
+    public internal(set) var q = 0
+    public internal(set) var ap = 2
+    public internal(set) var financeActions = 0
+    public internal(set) var rT = 0
+    public internal(set) var growthBp = 0
+    public internal(set) var growthTimer = 0
+    public internal(set) var cash = 0
+    public internal(set) var debt = 0
+    public internal(set) var influence = 0
+    public internal(set) var heat = 0
+    public internal(set) var ltvBp = 0
+    public internal(set) var ltvTimer = 0
+    public internal(set) var sCtrlLast = 0
+    public internal(set) var bankrupt = 0
+    public internal(set) var firms: [Firm] = []
+    public internal(set) var offices: [Office] = []
+    public internal(set) var quashUses = 0
+    public internal(set) var subsidyUses = 0
+    public internal(set) var prLog: [Int] = []
+    public internal(set) var eventLog: [Int] = []
+    public internal(set) var indicted = 0
+    public internal(set) var score = 0
+    public internal(set) var dojRolls = 0
+    public internal(set) var cfg = Config.default
+    init() {}
 }
 
 /// Spec 6.1/6.2 start state. A2: always shuffle (11 draws), then overwrite if a deck is injected.
-public func newGame(seed: UInt64, config cfg: Config = .default, deck: [Int]? = nil) -> GameState {
+func newGame(seed: UInt64, config cfg: Config = .default, deck: [Int]? = nil) -> GameState {
     var rng = SplitMix64(state: seed)
     var shuffled = shuffle12(&rng)
     if let d = deck {

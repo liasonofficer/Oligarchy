@@ -1,13 +1,13 @@
 // SplitMix64 exactly as spec v2 section 5. The only file allowed wrapping operators and unsigned %.
 
-public struct SplitMix64: Sendable, Equatable {
-    public var state: UInt64
+struct SplitMix64: Sendable, Equatable {
+    var state: UInt64
 
-    public init(state: UInt64 = 0) {
+    init(state: UInt64 = 0) {
         self.state = state
     }
 
-    public mutating func next() -> UInt64 {
+    mutating func next() -> UInt64 {
         state = state &+ 0x9E37_79B9_7F4A_7C15
         var z = state
         z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
@@ -16,7 +16,7 @@ public struct SplitMix64: Sendable, Equatable {
     }
 
     /// Unbiased draw in 0..<n by rejection: t = 2^64 mod n.
-    public mutating func bounded(_ n: UInt64) -> UInt64 {
+    mutating func bounded(_ n: UInt64) -> UInt64 {
         precondition(n > 0)
         let t = (0 &- n) % n
         while true {
@@ -27,7 +27,7 @@ public struct SplitMix64: Sendable, Equatable {
 }
 
 /// Fisher-Yates over 12 cards, i = 11 down to 1, j = bounded(i + 1). Exactly 11 draws.
-public func shuffle12(_ rng: inout SplitMix64, deck: [Int]? = nil) -> [Int] {
+func shuffle12(_ rng: inout SplitMix64, deck: [Int]? = nil) -> [Int] {
     var d = deck ?? Array(1...12)
     precondition(d.count == 12)
     var i = 11

@@ -50,7 +50,7 @@ private func checkOffice(_ o: Int) throws(RejectReason) {
 }
 
 /// Spec 6.7 capture: spends Influence, Loyalty = loyaltyStart. Blocked while the recapture cooldown runs.
-public func capture(_ state: GameState, _ o: Int) throws(RejectReason) -> (GameState, [Event]) {
+func capture(_ state: GameState, _ o: Int) throws(RejectReason) -> (GameState, [Event]) {
     try checkOffice(o)
     let cfg = state.cfg
     if state.offices[o].held != 0 { throw .officeAlreadyHeld }
@@ -64,7 +64,7 @@ public func capture(_ state: GameState, _ o: Int) throws(RejectReason) -> (GameS
 }
 
 /// +reinforceGain Loyalty for reinforceCost, capped at loyaltyCap.
-public func reinforce(_ state: GameState, _ o: Int) throws(RejectReason) -> (GameState, [Event]) {
+func reinforce(_ state: GameState, _ o: Int) throws(RejectReason) -> (GameState, [Event]) {
     try checkOffice(o)
     let cfg = state.cfg
     if state.offices[o].held == 0 { throw .officeNotHeld }
@@ -76,7 +76,7 @@ public func reinforce(_ state: GameState, _ o: Int) throws(RejectReason) -> (Gam
 }
 
 /// A11: a toggle, allowed for an office not held (pre-arm); paid only while held.
-public func setRetainer(_ state: GameState, _ o: Int, _ on: Bool) throws(RejectReason) -> (GameState, [Event]) {
+func setRetainer(_ state: GameState, _ o: Int, _ on: Bool) throws(RejectReason) -> (GameState, [Event]) {
     try checkOffice(o)
     var s = state
     s.offices[o].retainerOn = on ? 1 : 0
@@ -84,7 +84,7 @@ public func setRetainer(_ state: GameState, _ o: Int, _ on: Bool) throws(RejectR
 }
 
 /// Spend x (lobbyMin <= x <= cash); Influence += lobbyDI(x, heat), capped at influenceCap.
-public func lobby(_ state: GameState, _ x: Int) throws(RejectReason) -> (GameState, [Event]) {
+func lobby(_ state: GameState, _ x: Int) throws(RejectReason) -> (GameState, [Event]) {
     let cfg = state.cfg
     if x < cfg.lobbyMin { throw .lobbyTooSmall }
     if x > state.cash { throw .insufficientCash }
@@ -96,7 +96,7 @@ public func lobby(_ state: GameState, _ x: Int) throws(RejectReason) -> (GameSta
 }
 
 /// A10: at most one use per quarter. u = uses in the previous 4 quarters (q-4 ..< q).
-public func prSpin(_ state: GameState) throws(RejectReason) -> (GameState, [Event]) {
+func prSpin(_ state: GameState) throws(RejectReason) -> (GameState, [Event]) {
     let cfg = state.cfg
     if state.cash < cfg.prCost { throw .insufficientCash }
     if state.prLog.contains(state.q) { throw .prUsedThisQuarter }
@@ -112,7 +112,7 @@ public func prSpin(_ state: GameState) throws(RejectReason) -> (GameState, [Even
 
 /// Active power, at most once per office per quarter. `target` is used only by the Regulator audit
 /// (A8: must be a firm index 0...3 that is not player-controlled; nil is badTarget).
-public func usePower(_ state: GameState, _ o: Int, target: Int? = nil) throws(RejectReason) -> (GameState, [Event]) {
+func usePower(_ state: GameState, _ o: Int, target: Int? = nil) throws(RejectReason) -> (GameState, [Event]) {
     try checkOffice(o)
     let cfg = state.cfg
     if state.offices[o].held == 0 { throw .officeNotHeld }
@@ -151,7 +151,7 @@ public func usePower(_ state: GameState, _ o: Int, target: Int? = nil) throws(Re
 /// Spec 6.2 / 6.7 AI phase. C4 hits the held office with the highest capture cost for -counterLobbyLoyalty
 /// when the last-settlement controlled share is above counterLobbyShareAbove. A9: only while C4 is not
 /// player-controlled. Not blocked by a paid retainer; stacks with decay. No-op under cfg.calibration.
-public func counterLobby(_ state: GameState) -> (GameState, [Event]) {
+func counterLobby(_ state: GameState) -> (GameState, [Event]) {
     let cfg = state.cfg
     if cfg.calibration { return (state, []) }
     if state.firms[3].seats >= 2 || state.sCtrlLast <= cfg.counterLobbyShareAbove { return (state, []) }
@@ -172,7 +172,7 @@ public func counterLobby(_ state: GameState) -> (GameState, [Event]) {
 /// Heat phase step 2: -loyaltyDecay Loyalty on each held office whose retainer was not paid, then lose any
 /// held office below loyaltyLoseBelow (cooldown set; not decremented in the same Heat phase, A1).
 /// Returns (state, events, indices of offices lost).
-public func loyaltyDecayAndLoss(_ state: GameState) -> (GameState, [Event], [Int]) {
+func loyaltyDecayAndLoss(_ state: GameState) -> (GameState, [Event], [Int]) {
     var s = state
     let cfg = s.cfg
     var ev: [Event] = []
@@ -192,7 +192,7 @@ public func loyaltyDecayAndLoss(_ state: GameState) -> (GameState, [Event], [Int
 }
 
 /// +1 tenure on every held office.
-public func tenureTick(_ state: GameState) -> GameState {
+func tenureTick(_ state: GameState) -> GameState {
     var s = state
     for i in 0..<s.offices.count where s.offices[i].held != 0 { s.offices[i].tenure += 1 }
     return s
