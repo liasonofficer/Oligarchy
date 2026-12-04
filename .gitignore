@@ -7,3 +7,4 @@ __pycache__/
 *.pem
 tools/mve_ref/reports/*/cache.jsonl
 .build/
+tools/mve_ref/playtests/
