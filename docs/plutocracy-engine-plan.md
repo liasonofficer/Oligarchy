@@ -273,4 +273,7 @@ Approved by the PO after the FX5 review (PASS-WITH-NOTES, no BLOCK; suite 394 pa
   - To reproduce BR02: `python3 tools/mve_ref/bestresponse/search.py --out tools/mve_ref/reports/br02 --knob reinforce_gain=10 --warm tools/mve_ref/reports/br01/winners.json --roles CONSERVATIVE,POLITICAL_V3,AGGRESSIVE_V5 --scale 1000` (knob no longer needed at the new default; keep it to match the stored provenance). BR03 is not run; the stop rule allows one more best-response re-run only after a single economy change.
 
 ## 23. Swift port
-Planned in `docs/plutocracy-swift-port-plan.md` (draft v1, 2026-12-03; replaces the section 4 "Later: Swift port" stub): `Packages/MVEEngine`, golden replay (no bot port), milestones S0-S9, PO questions in its section 7. Not started.
+Planned in `docs/plutocracy-swift-port-plan.md` (draft v1, 2026-12-03; replaces the section 4 "Later: Swift port" stub): `Packages/MVEEngine`, golden replay (no bot port), milestones S0-S9, PO questions in its section 7. Done: S0-S9 and the hardening pass are complete and committed (0fa1a17); 219 Swift tests, parity on macOS and the iOS 26.5 simulator.
+
+## 24. Save/resume and thin SwiftUI shell
+Planned in `docs/plutocracy-save-and-shell-plan.md` (draft v1, 2026-12-04): save format (seed + action log + final hash, commit-before-publish), `GameSession`, legal-actions API, access tightening, `Packages/PlutocracyCore`, app under `apps/plutocracy/`; milestones V0-V9, PO questions in its section 10. Not started.
