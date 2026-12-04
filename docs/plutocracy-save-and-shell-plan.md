@@ -120,3 +120,15 @@ Can (simctl, xcodebuild, XCUITest, any simulator screenshot/tap/text tooling the
 10. **Dark mode:** *Rec: supported via semantic colours, checked by screenshot.*
 11. **Dynamic Island / Live Activity:** *Rec: no.*
 12. **"How to play" sheet** adapted from PLAYTEST.md "What to tell testers"? *Rec: yes, static text, one screen.*
+
+## 11. Checkpoint review of V1-V4 (2026-12-04): PASS-WITH-NOTES, no BLOCK
+Runner: Swift 264 passed (debug), check_access 8/8, release build OK, Python 411 passed, float grep clean. Reviewer re-ran the suite and probes. Spec §4 amended by the main session (save format v1 replaces the snapshot design; commit-before-publish; seed-secrecy trade-off).
+**Notes to act on (V4b hardening slice, then V5):**
+- A1 Secrecy is hygiene, not a hard boundary: any code holding a `GameSession` can call `applying(...)` and read the next card and DOJ roll. Rule: views never receive a `GameSession`; they get presenter models only.
+- A2 `apply` (mutating, public) publishes before anything is written when the session sits in `@Observable` state. Make `apply` internal; keep `applying` public. No test edits needed (tests use `@testable`).
+- A3 `lastAdvance()` outlives its quarter: V5 shows the quarter summary only when `actions.last` is `.advance` or `.endActions`. Add `XCTAssertEqual(decoded, session)` in the Save golden and P7 loops (hash and phase only today).
+- A4 Save: 252 cap verified (max 21 actions per quarter). Non-canonical lines load, so the V5 "extends the committed log" check compares decoded `[Action]`, never bytes. Error screen shows the `SaveError` case name only (`unknownPreset` and `rulesMismatch` carry up to 64 KB of file text). V5 calls `decode(utf8:)` on raw `Data`.
+- A5 Legal: audit `heatDelta` never checked against `reduce`; one dead line (LegalTests ~343). Add the check, remove the line.
+- A6 Public surface that can shrink: `SaveHeader`, `eventCost`/`eventOptions` (trap on a bad card), `isqrtFloor`, `clamp`, `stanceWeight`, `stanceMod`, `collateral`, `fund`, `controlled`.
+**Changes to V5+:** controller owns its `GameSession` privately; `perform` runs `applying`, then `store.commit(encode(next))` synchronously on the main actor, then assigns and publishes; input disabled while committing; lint test bans `.apply(` in PlutocracyCore Sources. `FileSaveStore`: temp file, fsync (`F_FULLFSYNC` at least on `advance`/`endActions`), rename, fsync the directory; real power-loss durability is a documented manual check. Extra tests: a throwing commit on `advance` leaves no summary and no `lastAdvance` change; resume shows the summary only if the last action was advance; V9 adds `testKillMidFinanceNextQuarterShowsNoSummary`.
+Not verified by the reviewer: power-loss durability; whether `marginCallLoop`'s 25-iteration precondition is reachable from a crafted legal log; iOS-simulator run of V1-V4.
