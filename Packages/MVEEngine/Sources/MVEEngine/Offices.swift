@@ -14,7 +14,7 @@ public let officeSenate = 2
 
 /// Rejection reasons. Raw strings equal the reference's `Rejected.reason` (and the S7 `.rejected` payload).
 /// S7 extends this enum with the engine-level reasons (wrongPhase, financeCapReached, ...).
-public enum RejectReason: String, Error, Sendable, Equatable {
+public enum RejectReason: String, Error, Sendable, Equatable, CaseIterable {
     case badOffice
     case officeAlreadyHeld
     case recaptureBlocked

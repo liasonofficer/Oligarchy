@@ -42,7 +42,7 @@ Header fields, in order: magic `"plutocracy-save"`; `formatVersion` int (1); `ru
 | Moment of kill | On disk | Resume shows |
 |---|---|---|
 | After New Run tapped | header, 0 actions (written before the Q1 card is shown) | same seed, same Q1 card |
-| Event card shown, no choice | log up to previous advance | same card, same options (deck fixed by seed) |
+| Event card shown, no choice | log up to previous advance (last action is `advance`) | the previous quarter's summary again (per §11: summary is shown whenever `actions.last` is advance/endActions), then the same card and options after dismiss (deck fixed by seed). On disk this is the same state as the next row; pinned by a V5 test |
 | Finance/Actions, mid-phase | every accepted action so far | exact state after the last accepted action |
 | During write of `advance` | old file or new file (atomic rename) | old: card for actions phase again, results never shown; new: post-advance state |
 | After `advance` committed (settlement/Heat/DOJ shown or not) | log incl. `advance` | post-advance state **plus the quarter summary** rebuilt by replaying the last action (`GameSession.lastAdvance()`), so the player sees the result they missed; the DOJ result is identical by determinism |
