@@ -62,10 +62,22 @@ final class PlutocracyUITests: XCTestCase {
 
     func testPlayOneQuarter() {
         let app = launch()
+        // The start screen must be settled and the button hittable before the tap. Measured (30 runs, cold and
+        // warm simulator): New Run -> Q1 card takes well under 1 s in the app, so a miss here means the
+        // simulator or host stalled, not the app; the longer timeout absorbs that and the diagnostics say which.
+        let newRun = app.buttons["start.newRun"]
+        XCTAssertTrue(newRun.waitForExistence(timeout: 15), "start screen never appeared")
+        XCTAssertTrue(newRun.isHittable)
         tap(app, "start.newRun")
 
         // Event
-        XCTAssertTrue(app.staticTexts["event.title"].waitForExistence(timeout: 5))
+        let title = app.staticTexts["event.title"]
+        if !title.waitForExistence(timeout: 15) {
+            shot(app, "fail-event-title")
+            XCTFail("event.title missing 15 s after New Run; start.newRun still present: \(newRun.exists); "
+                + "error screen: \(app.buttons["error.newRun"].exists); "
+                + "buttons: \(app.buttons.allElementsBoundByIndex.map(\.identifier))")
+        }
         shot(app, "v8-event")
         let a = app.buttons["event.option.A"]
         XCTAssertTrue(a.exists)
