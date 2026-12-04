@@ -14,3 +14,11 @@ Session default is Sonnet. PLAN.md is the source of truth: read it at the start 
 - Context hygiene: /compact at milestone boundaries, /clear between unrelated tasks; state lives in PLAN.md, not in chat.
 - Never put secrets, .env files or personal/patient data in prompts, briefs or commits.
 # <<< claude-only-routing <<<
+
+## Front end / back end split
+- Ownership: Claude owns Packages/ (MVEEngine, PlutocracyCore incl. controller, stores, presenters), tools/ and the presenters. Gemini owns the look and feel of apps/plutocracy/Plutocracy/*.swift, Theme.swift and assets. Full rules: docs/ui-contract.md.
+- Gemini works on `ui/<name>` branches and opens a PR to main; the user merges. UI PRs must pass scripts/check_ui_change.sh.
+- Claude sessions must not edit apps/plutocracy views unless the user asks.
+- Keep presenter types, their fields and the accessibility identifiers stable as listed in docs/ui-contract.md; a change there needs the contract updated in the same commit.
+- Backend change requests from the UI side go in the "Change request" section at the bottom of docs/ui-contract.md.
+- The "those tools are disabled here" line above (which lists Gemini) only means Claude does not invoke Gemini; it does not forbid Gemini from working in the UI files on its own branches.

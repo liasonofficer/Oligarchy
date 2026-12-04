@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0005FB4E80C15C2221D5B6BF /* ScreenViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2BDB7A3B37F800F80C9C5B6 /* ScreenViews.swift */; };
+		00069ECC402DCC4D98375980 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34E724AC568C9E156110D2E6 /* Theme.swift */; };
 		02D6CA4B1284A1F97CB8F6FA /* StartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B857F0AC4204FB4A348D7031 /* StartView.swift */; };
 		0CF52AA0E45D6CEBE88FEF29 /* PlutocracyUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D5EB5130A829B861629509 /* PlutocracyUITests.swift */; };
 		1D89F49E0D2ECFB0E7560DD8 /* PlutocracyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 33D13CF714521033FF0F05D0 /* PlutocracyCore */; };
@@ -30,6 +31,7 @@
 
 /* Begin PBXFileReference section */
 		2810ABD347BC9102EA33473A /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		34E724AC568C9E156110D2E6 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		63BA70706847FB828E2B2F4F /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		82DD72FB9846A6DF17E8672B /* PlutocracyCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PlutocracyCore; path = ../../Packages/PlutocracyCore; sourceTree = SOURCE_ROOT; };
 		9B8470ACCB76ECA28414618E /* Plutocracy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Plutocracy.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -91,6 +93,7 @@
 				BEFB986EEB096A946A0A3550 /* RootView.swift */,
 				E2BDB7A3B37F800F80C9C5B6 /* ScreenViews.swift */,
 				B857F0AC4204FB4A348D7031 /* StartView.swift */,
+				34E724AC568C9E156110D2E6 /* Theme.swift */,
 			);
 			path = Plutocracy;
 			sourceTree = "<group>";
@@ -200,6 +203,7 @@
 				6672F351C90E2E505AF8109B /* RootView.swift in Sources */,
 				0005FB4E80C15C2221D5B6BF /* ScreenViews.swift in Sources */,
 				02D6CA4B1284A1F97CB8F6FA /* StartView.swift in Sources */,
+				00069ECC402DCC4D98375980 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
