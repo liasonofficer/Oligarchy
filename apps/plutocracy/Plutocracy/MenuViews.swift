@@ -1,0 +1,245 @@
+import PlutocracyCore
+import SwiftUI
+
+/// One tappable menu row. A greyed row is disabled and shows its reason text under the title.
+struct MenuRowView: View {
+    let row: MenuRow
+    var indent = false
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(row.title).multilineTextAlignment(.leading)
+                if let why = row.reasonText {
+                    Text(why).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, indent ? 16 : 0)
+        }
+        .disabled(row.isGreyed)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(row.isGreyed ? "\(row.title). Unavailable: \(row.reasonText ?? "")" : row.title)
+        .accessibilityIdentifier("row.\(row.id)")
+    }
+}
+
+/// Compact numbers strip with a button for the full dashboard (a sheet), so the phase view gets the screen.
+struct StatusStrip: View {
+    let model: DashboardModel
+    @Binding var showDashboard: Bool
+
+    var body: some View {
+        Button { showDashboard = true } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Q\(model.quarter)/\(model.quarters) \(model.phase)").font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Text("Cash \(model.cashText)").accessibilityLabel(model.labels.cash)
+                    Spacer()
+                    Text("Debt \(model.debtText)").accessibilityLabel(model.labels.debt)
+                    Spacer()
+                    Text("Heat \(model.heat)").accessibilityLabel(model.labels.heat)
+                    Spacer()
+                    Text("Inf \(model.influence)").accessibilityLabel(model.labels.influence)
+                }
+                .font(.footnote.monospacedDigit())
+            }
+            .padding(.horizontal).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemBackground))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("status.strip")
+        .accessibilityHint("Opens the full dashboard")
+    }
+}
+
+// MARK: Event
+
+struct EventView: View {
+    let controller: GameController
+    let model: EventCardModel
+
+    var body: some View {
+        List {
+            Section {
+                Text(model.title).font(.headline).accessibilityIdentifier("event.title")
+            }
+            Section("Choose an option") {
+                ForEach(model.options) { o in
+                    Button { controller.perform(o.action) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(o.title).multilineTextAlignment(.leading)
+                            if let c = o.costText { Text(c).font(.footnote).foregroundStyle(.secondary) }
+                            if let why = o.reasonText {
+                                Text(why).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .disabled(!o.isAvailable)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(o.isAvailable ? o.title : "\(o.title). Unavailable: \(o.reasonText ?? "")")
+                    .accessibilityIdentifier("event.option.\(o.choice)")
+                }
+            }
+        }
+    }
+}
+
+// MARK: Finance and Actions
+
+struct FinanceView: View {
+    let controller: GameController
+    let model: FinanceMenuModel
+    @State private var amountRow: MenuRow?
+
+    var body: some View {
+        List {
+            Section { Text(model.header).font(.headline).accessibilityIdentifier("finance.header") }
+            ForEach(model.sections) { sec in
+                Section(sec.title) {
+                    ForEach(sec.rows) { r in
+                        MenuRowView(row: r) { tap(r) }
+                    }
+                }
+            }
+        }
+        .sheet(item: $amountRow) { r in AmountSheet(controller: controller, row: r) }
+    }
+
+    private func tap(_ r: MenuRow) {
+        if let a = r.action { controller.perform(a) } else if r.amount != nil { amountRow = r }
+    }
+}
+
+struct ActionsView: View {
+    let controller: GameController
+    let model: ActionsMenuModel
+    @State private var amountRow: MenuRow?
+
+    var body: some View {
+        List {
+            Section { Text(model.header).font(.headline).accessibilityIdentifier("actions.header") }
+            ForEach(model.sections) { sec in
+                Section(sec.title) {
+                    ForEach(sec.rows) { r in
+                        MenuRowView(row: r) { tap(r) }
+                        if r.isAvailable {
+                            ForEach(r.targets) { t in MenuRowView(row: t, indent: true) { tap(t) } }
+                        }
+                    }
+                }
+            }
+        }
+        .sheet(item: $amountRow) { r in AmountSheet(controller: controller, row: r) }
+    }
+
+    private func tap(_ r: MenuRow) {
+        if let a = r.action { controller.perform(a) } else if r.amount != nil { amountRow = r }
+    }
+}
+
+// MARK: Amount sheet (all integers: amounts are in thousands of dollars, as the engine uses)
+
+struct AmountSheet: View {
+    let controller: GameController
+    let row: MenuRow
+    @Environment(\.dismiss) private var dismiss
+    @State private var value = 0
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    private var range: ClosedRange<Int> { row.amount?.range ?? 0...0 }
+    private var step: Int { max(1, min(500, (range.upperBound - range.lowerBound) / 10)) }
+    private var valid: Bool { row.amount?.range != nil && range.contains(value) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text(row.title)
+                    if let spec = row.amount { Text("Allowed: \(spec.rangeText)").font(.footnote).foregroundStyle(.secondary) }
+                }
+                Section("Amount (thousands of dollars)") {
+                    Stepper(value: $value, in: range, step: step) {
+                        Text(Fmt.money(value)).monospacedDigit().accessibilityIdentifier("amount.value")
+                    }
+                    .accessibilityIdentifier("amount.stepper")
+                    TextField("Amount", text: $text)
+                        .keyboardType(.numberPad)
+                        .focused($focused)
+                        .accessibilityIdentifier("amount.field")
+                        .accessibilityLabel("Amount in thousands of dollars")
+                    HStack {
+                        chip("Min", id: "min", range.lowerBound)
+                        chip("Half", id: "half", range.lowerBound + (range.upperBound - range.lowerBound) / 2)
+                        chip("Max", id: "max", range.upperBound)
+                    }
+                    .buttonStyle(.bordered)
+                    if !valid {
+                        Text("Enter an amount from \(Fmt.money(range.lowerBound)) to \(Fmt.money(range.upperBound)).")
+                            .font(.footnote).foregroundStyle(.red)
+                    }
+                }
+            }
+            .navigationTitle(row.amount.map { $0.verb.rawValue.capitalized } ?? "Amount")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.accessibilityIdentifier("amount.cancel") }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Confirm") { confirm() }.disabled(!valid).accessibilityIdentifier("amount.confirm")
+                }
+                ToolbarItem(placement: .keyboard) { Button("Done") { focused = false } }
+            }
+            .onAppear { set(range.lowerBound) }
+            .onChange(of: value) { _, v in if String(v) != text { text = String(v) } }
+            .onChange(of: text) { _, t in
+                let digits = t.filter(\.isNumber)
+                if digits != t { text = digits; return }
+                if let v = Int(digits), v != value { value = min(max(v, range.lowerBound), range.upperBound) }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func chip(_ title: String, id: String, _ v: Int) -> some View {
+        Button(title) { set(v) }
+            .accessibilityLabel("\(title), \(Fmt.money(v))")
+            .accessibilityIdentifier("amount.chip.\(id)")
+    }
+
+    private func set(_ v: Int) { value = v; text = String(v) }
+
+    private func confirm() {
+        guard valid, let verb = row.amount?.verb else { return }
+        switch verb {
+        case .borrow: controller.perform(.borrow(value))
+        case .repay: controller.perform(.repay(value))
+        case .lobby: controller.perform(.lobby(value))
+        }
+        dismiss()
+    }
+}
+
+// MARK: Minimal summary (V9 polishes)
+
+struct SummaryView: View {
+    let controller: GameController
+    let model: QuarterSummaryModel
+
+    var body: some View {
+        List {
+            Section {
+                Text(model.title).font(.headline).accessibilityIdentifier("summary.title")
+            }
+            Section("What happened") {
+                ForEach(Array(model.lines.enumerated()), id: \.offset) { _, l in Text(l) }
+            }
+            Section {
+                Button("Continue") { controller.dismissSummary() }.accessibilityIdentifier("summary.continue")
+            }
+        }
+    }
+}

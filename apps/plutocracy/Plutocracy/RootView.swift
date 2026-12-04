@@ -12,23 +12,27 @@ struct RootView: View {
             StartView(controller: controller, history: history, info: info)
         case .event:
             RunScaffold(controller: controller) {
-                StubView(title: controller.legal.flatMap(EventCardModel.init)?.title ?? "Event")
+                if let m = controller.legal.flatMap(EventCardModel.init) {
+                    EventView(controller: controller, model: m)
+                }
             }
         case .finance:
             RunScaffold(controller: controller) {
-                StubView(title: controller.legal.flatMap { l in
-                    controller.snapshot.flatMap { FinanceMenuModel(l, state: $0) }
-                }?.header ?? "Finance")
+                if let l = controller.legal, let s = controller.snapshot, let m = FinanceMenuModel(l, state: s) {
+                    FinanceView(controller: controller, model: m)
+                }
             }
         case .actions:
             RunScaffold(controller: controller) {
-                StubView(title: controller.legal.flatMap { l in
-                    controller.snapshot.flatMap { ActionsMenuModel(l, state: $0) }
-                }?.header ?? "Actions")
+                if let l = controller.legal, let s = controller.snapshot, let m = ActionsMenuModel(l, state: s) {
+                    ActionsView(controller: controller, model: m)
+                }
             }
         case .quarterSummary:
             RunScaffold(controller: controller) {
-                StubView(title: controller.summary.map { QuarterSummaryModel($0).title } ?? "Quarter summary")
+                if let r = controller.summary {
+                    SummaryView(controller: controller, model: QuarterSummaryModel(r))
+                }
             }
         case .runOver:
             StubView(title: controller.snapshot.map { RunOverModel($0).headline } ?? "Run over")
@@ -38,17 +42,28 @@ struct RootView: View {
     }
 }
 
-/// Dashboard on top, the phase view below. V8 replaces the stubs.
+/// Status strip on top (tap for the full dashboard sheet), the phase view below.
 struct RunScaffold<Content: View>: View {
     let controller: GameController
     @ViewBuilder var content: () -> Content
+    @State private var showDashboard = false
 
     var body: some View {
         VStack(spacing: 0) {
             if let s = controller.snapshot {
-                DashboardView(model: DashboardModel(s))
+                StatusStrip(model: DashboardModel(s), showDashboard: $showDashboard)
             }
             content()
+        }
+        .sheet(isPresented: $showDashboard) {
+            NavigationStack {
+                if let s = controller.snapshot {
+                    DashboardView(model: DashboardModel(s))
+                        .navigationTitle("Dashboard")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showDashboard = false } } }
+                }
+            }
         }
     }
 }

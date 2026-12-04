@@ -105,6 +105,7 @@ Can (simctl, xcodebuild, XCUITest, any simulator screenshot/tap/text tooling the
 
 ## 9. Results log (filled in by the main session)
 - **V0 (2026-12-04): PASS.** iOS 26.5 runtime, iPhone 17 simulator, scheme `MVEEngine`: `Executed 219 tests, with 0 failures` in 71 s (about 1m44s wall incl. boot/build). No golden/fixture path errors; fixture-dependent parity tests (config dump, settlement vectors) passed with `TEST_RUNNER_MVE_REPO_ROOT` set, so macOS-only parity (R6) is closed for the simulator. Not probed: the variable's value inside the simulator process. Device name used: iPhone 17.
+- **V8 (2026-12-04): PASS.** Event, Finance (amount sheet: Stepper + integer field + min/half/max chips), Actions and a minimal Summary view, all driven by GameController + presenters; status strip with a dashboard sheet. `PlutocracyUITests` target added; `testPlayOneQuarter` (seed 7) passes on iPhone 17 via `xcodebuild test` (1 test, 0 failures). Build has no new warnings. Screenshots in the session scratchpad.
 - V0 iOS-simulator parity: *pending* (device, scheme, tests executed, failures, runtime).
 
 ## 10. Questions for the PO (recommendation first)

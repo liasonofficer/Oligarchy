@@ -38,11 +38,27 @@ targets:
         INFOPLIST_FILE: Plutocracy/Info.plist
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
+  PlutocracyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PlutocracyUITests
+    dependencies:
+      - target: Plutocracy
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.plutocracy.mve.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Plutocracy
 schemes:
   Plutocracy:
     build:
       targets:
         Plutocracy: all
+    test:
+      config: Debug
+      targets:
+        - PlutocracyUITests
     run:
       config: Debug
     archive:
