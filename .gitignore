@@ -8,3 +8,6 @@ __pycache__/
 tools/mve_ref/reports/*/cache.jsonl
 .build/
 tools/mve_ref/playtests/
+apps/plutocracy/**/xcuserdata/
+apps/plutocracy/DerivedData/
+apps/plutocracy/.build/
