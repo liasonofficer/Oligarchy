@@ -219,6 +219,7 @@ struct HowToPlayView: View {
 struct ErrorView: View {
     let controller: GameController
     let code: String
+    @State private var confirmNew = false
 
     var body: some View {
         List {
@@ -231,9 +232,16 @@ struct ErrorView: View {
             }
             Section {
                 Button("Retry") { controller.dismissError() }.accessibilityIdentifier("error.retry")
-                Button("Start a new run", role: .destructive) { controller.newRun() }
+                Button("Start a new run", role: .destructive) { confirmNew = true }
                     .accessibilityIdentifier("error.newRun")
             }
+        }
+        .confirmationDialog("Abandon this run?", isPresented: $confirmNew, titleVisibility: .visible) {
+            Button("Abandon run and start new", role: .destructive) { controller.newRun() }
+                .accessibilityIdentifier("error.newRun.confirm")
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Your current run will be abandoned and cannot be resumed.")
         }
     }
 }

@@ -10,6 +10,17 @@ final class ControllerTests: XCTestCase {
     override func setUp() { dir = tempDir() }
     override func tearDown() { try? FileManager.default.removeItem(at: dir) }
 
+    func testHasSaveReflectsStore() {
+        let c = makeController(FileSaveStore(directory: dir), seed: 7)
+        XCTAssertFalse(c.hasSave)
+        c.newRun()
+        XCTAssertTrue(c.hasSave)
+        let m = makeController(MemorySaveStore(), seed: 7)
+        XCTAssertFalse(m.hasSave)
+        m.newRun()
+        XCTAssertTrue(m.hasSave)
+    }
+
     // MARK: (a) anti-scum
 
     func testAntiScumCommitBeforePublishAndResumeAtPostAdvance() throws {

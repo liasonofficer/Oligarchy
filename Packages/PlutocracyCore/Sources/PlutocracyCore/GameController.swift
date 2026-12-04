@@ -76,6 +76,12 @@ public final class GameController {
 
     // MARK: Launch
 
+    /// True when the store holds a current save (also when it exists but cannot be read, so Resume can surface
+    /// the error). Never mutates anything.
+    public var hasSave: Bool {
+        do { return try store.load() != nil } catch { return true }
+    }
+
     /// Loads the current save. Missing: start screen. Corrupt: quarantined, start screen with the code only.
     public func resume() {
         guard !isCommitting else { return }

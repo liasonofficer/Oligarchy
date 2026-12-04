@@ -166,7 +166,13 @@ struct AmountSheet: View {
 
     private var range: ClosedRange<Int> { row.amount?.range ?? 0...0 }
     private var step: Int { max(1, min(500, (range.upperBound - range.lowerBound) / 10)) }
-    private var valid: Bool { row.amount?.range != nil && range.contains(value) }
+    /// What the field text parses to (ASCII digits only, at most 18 so Int cannot overflow), else nil.
+    private var parsed: Int? {
+        guard !text.isEmpty, text.count <= 18, text.allSatisfy({ $0 >= "0" && $0 <= "9" }) else { return nil }
+        return Int(text)
+    }
+    /// Confirm submits exactly `parsed`, so validity depends on the field text, never on `value`.
+    private var valid: Bool { row.amount?.range != nil && parsed.map { range.contains($0) } == true }
 
     var body: some View {
         NavigationStack {
@@ -220,11 +226,13 @@ struct AmountSheet: View {
                 ToolbarItem(placement: .keyboard) { Button("Done") { focused = false } }
             }
             .onAppear { set(range.lowerBound) }
-            .onChange(of: value) { _, v in if String(v) != text { text = String(v) } }
+            // Stepper moved: resync the field (unless it already shows this value, e.g. "007").
+            .onChange(of: value) { _, v in if parsed != v { text = String(v) } }
+            // Typing: keep ASCII digits only; never clamp. Only an in-range value is mirrored to the stepper.
             .onChange(of: text) { _, t in
-                let digits = t.filter(\.isNumber)
+                let digits = t.filter { $0 >= "0" && $0 <= "9" }
                 if digits != t { text = digits; return }
-                if let v = Int(digits), v != value { value = min(max(v, range.lowerBound), range.upperBound) }
+                if let v = parsed, range.contains(v), v != value { value = v }
             }
         }
         .presentationDetents([.large])
@@ -239,11 +247,11 @@ struct AmountSheet: View {
     private func set(_ v: Int) { value = v; text = String(v) }
 
     private func confirm() {
-        guard valid, let verb = row.amount?.verb else { return }
+        guard valid, let amount = parsed, let verb = row.amount?.verb else { return }
         switch verb {
-        case .borrow: controller.perform(.borrow(value))
-        case .repay: controller.perform(.repay(value))
-        case .lobby: controller.perform(.lobby(value))
+        case .borrow: controller.perform(.borrow(amount))
+        case .repay: controller.perform(.repay(amount))
+        case .lobby: controller.perform(.lobby(amount))
         }
         dismiss()
     }

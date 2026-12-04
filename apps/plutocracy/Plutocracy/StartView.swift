@@ -45,7 +45,6 @@ struct StartView: View {
 
     private func refresh() {
         runCount = (try? history.records().count) ?? 0
-        hasSave = FileManager.default.fileExists(atPath: history.url.deletingLastPathComponent()
-            .appendingPathComponent("current.save").path)
+        hasSave = controller.hasSave
     }
 }

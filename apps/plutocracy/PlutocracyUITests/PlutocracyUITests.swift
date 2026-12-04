@@ -165,6 +165,31 @@ final class PlutocracyUITests: XCTestCase {
 
     // MARK: V9 tests
 
+    func testAmountFieldEdgeCases() {
+        let app = launch()
+        tap(app, "start.newRun")
+        chooseEvent(app)
+        endFinance(app)
+        XCTAssertTrue(app.staticTexts["actions.header"].waitForExistence(timeout: 10))
+        let lobby = reveal(app, "row.lobby")
+        XCTAssertTrue(lobby.isEnabled)
+        lobby.tap()
+        let field = app.textFields["amount.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        let confirm = app.buttons["amount.confirm"]
+        XCTAssertTrue(confirm.isEnabled)  // starts at the minimum
+
+        field.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "keyboard did not appear")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20))
+        XCTAssertEqual(field.value as? String ?? "", "Amount")  // placeholder: empty
+        XCTAssertFalse(confirm.isEnabled, "empty text must disable Confirm")
+
+        field.typeText("999999999999")
+        XCTAssertFalse(confirm.isEnabled, "over-range text must disable Confirm")
+        app.buttons["amount.cancel"].tap()
+    }
+
     func testKillAfterAdvanceResumesPostAdvance() {
         var app = launch()
         tap(app, "start.newRun")
