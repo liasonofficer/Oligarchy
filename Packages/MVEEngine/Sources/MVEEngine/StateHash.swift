@@ -62,3 +62,14 @@ public func stateHash(_ st: GameState) -> String {
     }
     return out
 }
+
+/// Lowercase hex SHA-256 of `cfg.canonicalDump()` (save-format configDigest, plan §3).
+public func configDigest(_ cfg: Config) -> String {
+    let digest = SHA256.hash(data: Data(cfg.canonicalDump().utf8))
+    var out = ""
+    for b in digest {
+        let h = String(b, radix: 16)
+        out += h.count == 1 ? "0" + h : h
+    }
+    return out
+}
