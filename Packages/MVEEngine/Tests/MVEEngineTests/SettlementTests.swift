@@ -320,9 +320,13 @@ final class SettlementTests: XCTestCase {
         var rows = 0
         var loopSales = 0
         var bankrupts = 0
+        var absentKeys = 0
+        let optionalKeys = ["spillover", "modifiers", "update_shares", "valuations", "cashflow", "interest",
+                            "pay_retainers", "collateral", "d_max", "margin_call_loop", "settle"]
         for preset in ["SPEC_V2", "DEFAULT"] {
             for (n, row) in root[preset]!.enumerated() {
                 let tag = "\(preset)#\(n)"
+                absentKeys += optionalKeys.filter { row[$0] == nil }.count
                 let s = applySpec(row["spec"] as! [String: Any], preset)
                 rows += 1
                 if let e = row["spillover"] as? [NSNumber] { XCTAssertEqual(spillover(s), e.map { $0.intValue }, tag) }
@@ -354,6 +358,8 @@ final class SettlementTests: XCTestCase {
                 }
             }
         }
+        // Vacuous-skip guard: every row carries every checked block today (absent block == silently skipped check).
+        XCTAssertEqual(absentKeys, 0, "settlement vector blocks missing (checks skipped)")
         XCTAssertGreaterThan(rows, 400)
         XCTAssertGreaterThan(loopSales, 100, "vectors must exercise the margin loop")
         XCTAssertGreaterThan(bankrupts, 5, "vectors must exercise bankruptcy")

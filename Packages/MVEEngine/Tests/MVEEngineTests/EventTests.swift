@@ -321,6 +321,7 @@ final class EventTests: XCTestCase {
         let root = try TestPaths.jsonFixture("events_vectors.json") as! [String: [[String: Any]]]
         var resolved = 0
         var onlyB = 0
+        var notOffered = 0
         for preset in ["SPEC_V2", "DEFAULT"] {
             for (n, row) in root[preset]!.enumerated() {
                 let s = StateSpec.state(row["spec"] as! [String: Any], preset)
@@ -336,6 +337,7 @@ final class EventTests: XCTestCase {
                         if e["err"] != nil {
                             // Python raised: the choice is not offered (card 12 never errors)
                             XCTAssertFalse(opts.contains(ch), "\(tag) \(ch)")
+                            notOffered += 1
                             continue
                         }
                         XCTAssertTrue(card == 12 || opts.contains(ch), "\(tag) \(ch)")
@@ -347,6 +349,9 @@ final class EventTests: XCTestCase {
                 }
             }
         }
+        // Vacuous-skip guard: choices Python refused (err) are not resolved, but each is asserted absent from
+        // eventOptions above. 366 today; any change means the vectors or the option rules moved.
+        XCTAssertEqual(notOffered, 366, "event choices where Python raised")
         XCTAssertGreaterThan(resolved, 8000)
         XCTAssertGreaterThan(onlyB, 100, "vectors must exercise unaffordable A")
     }

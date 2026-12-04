@@ -745,13 +745,14 @@ final class OfficesHeatTests: XCTestCase {
         let root = try TestPaths.jsonFixture("offices_vectors.json") as! [String: [[String: Any]]]
         var accepted = 0
         var rejected = 0
+        var skippedPythonRaised = 0
         for preset in ["SPEC_V2", "DEFAULT"] {
             for (n, row) in root[preset]!.enumerated() {
                 let s = StateSpec.state(row["spec"] as! [String: Any], preset)
                 for op in row["ops"] as! [[Any]] {
                     let name = op[0] as! String
                     let args = op[1] as! [Any]
-                    guard let e = op[2] as? [String: Any] else { continue }  // Python raised a non-Rejected error
+                    guard let e = op[2] as? [String: Any] else { skippedPythonRaised += 1; continue }  // Python raised a non-Rejected error
                     let tag = "\(preset)#\(n) \(name) \(args)"
                     if e["r"] != nil { rejected += 1 } else { accepted += 1 }
                     switch name {
@@ -783,6 +784,8 @@ final class OfficesHeatTests: XCTestCase {
                 }
             }
         }
+        // Vacuous-skip guard: Python raised a non-Rejected error on none of the office vectors today.
+        XCTAssertEqual(skippedPythonRaised, 0, "office vectors skipped because Python raised")
         XCTAssertGreaterThan(accepted, 4000)
         XCTAssertGreaterThan(rejected, 8000)
     }
@@ -794,6 +797,7 @@ final class OfficesHeatTests: XCTestCase {
         var indictments = 0
         var bankruptcies = 0
         var lostScores = 0
+        var rowsWithoutScores = 0
         for preset in ["SPEC_V2", "DEFAULT"] {
             for (n, row) in root[preset]!.enumerated() {
                 var s = StateSpec.state(row["spec"] as! [String: Any], preset)
@@ -805,6 +809,8 @@ final class OfficesHeatTests: XCTestCase {
                     XCTAssertEqual(finalScore(s), (row["final_score"] as! NSNumber).intValue, tag)
                     XCTAssertEqual(controlledShare(s), (row["controlled_share"] as! NSNumber).intValue, tag)
                     if lostRunScore(s) < 0 { lostScores += 1 }
+                } else {
+                    rowsWithoutScores += 1
                 }
                 let d = row["divest"] as! [String: Any]
                 let (ds, dev, di) = divest(s)
@@ -828,6 +834,8 @@ final class OfficesHeatTests: XCTestCase {
                 }
             }
         }
+        // Vacuous-skip guard: every heat row carries the score block today.
+        XCTAssertEqual(rowsWithoutScores, 0, "heat rows without position_score (score checks skipped)")
         XCTAssertGreaterThan(phases, 2000)
         XCTAssertGreaterThan(hits, 150, "vectors must exercise divestiture")
         XCTAssertGreaterThan(indictments, 50)

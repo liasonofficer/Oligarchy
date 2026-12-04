@@ -18,6 +18,9 @@ public enum JSONScalar: Sendable, Equatable, Codable {
     case bool(Bool)
     case null
 
+    /// Decodes via a Decoder (Foundation's JSONDecoder in tests). NOTE: JSONDecoder erases the literal text, so
+    /// `1.0` and `1e2` arrive here as ints. Anything that must reject float literals like the reference
+    /// (`_is_int` refuses floats as malformedAction) has to go through `parseList(utf8:)` instead.
     public init(from decoder: Decoder) throws {
         let c = try decoder.singleValueContainer()
         if c.decodeNil() { self = .null; return }
@@ -26,6 +29,19 @@ public enum JSONScalar: Sendable, Equatable, Codable {
         if let s = try? c.decode(String.self) { self = .string(s); return }
         throw DecodingError.dataCorruptedError(in: c, debugDescription: "not a JSON scalar that fits Int")
     }
+
+    /// Strict parser for one flat JSON array of scalars (`["borrow",1000]`), no Foundation. Returns nil for
+    /// anything the reference would treat as a malformed action list: not an array, a nested array/object, a
+    /// float literal (any number containing `.`, `e` or `E`, so `1000.0`, `1e2`, `1E2` are rejected even though
+    /// they are integral), an integer outside Int64, a leading zero, a lone surrogate escape, bad syntax or
+    /// trailing bytes. `true`/`false`/`null`/strings/integers map to the matching case.
+    public static func parseList(utf8 bytes: [UInt8]) -> [JSONScalar]? {
+        var p = ScalarListParser(b: bytes)
+        return p.parse()
+    }
+
+    /// Same as `parseList(utf8:)` for a String.
+    public static func parseList(_ text: String) -> [JSONScalar]? { parseList(utf8: Array(text.utf8)) }
 
     public func encode(to encoder: Encoder) throws {
         var c = encoder.singleValueContainer()
@@ -62,6 +78,140 @@ public enum JSONScalar: Sendable, Equatable, Codable {
             }
             return out + "\""
         }
+    }
+}
+
+/// Hand-written parser behind `JSONScalar.parseList`; see there for the accepted grammar.
+private struct ScalarListParser {
+    let b: [UInt8]
+    var i = 0
+
+    init(b: [UInt8]) { self.b = b }
+
+    mutating func ws() {
+        while i < b.count, b[i] == 0x20 || b[i] == 0x09 || b[i] == 0x0A || b[i] == 0x0D { i += 1 }
+    }
+
+    mutating func eat(_ c: Character) -> Bool {
+        if i < b.count, b[i] == c.asciiValue { i += 1; return true }
+        return false
+    }
+
+    mutating func parse() -> [JSONScalar]? {
+        ws()
+        guard eat("[") else { return nil }
+        var out: [JSONScalar] = []
+        ws()
+        if eat("]") { ws(); return i == b.count ? out : nil }
+        while true {
+            ws()
+            guard let v = scalar() else { return nil }
+            out.append(v)
+            ws()
+            if eat(",") { continue }
+            if eat("]") { break }
+            return nil
+        }
+        ws()
+        return i == b.count ? out : nil
+    }
+
+    mutating func literal(_ word: String) -> Bool {
+        let w = Array(word.utf8)
+        guard i + w.count <= b.count, Array(b[i..<(i + w.count)]) == w else { return false }
+        i += w.count
+        return true
+    }
+
+    mutating func scalar() -> JSONScalar? {
+        guard i < b.count else { return nil }
+        switch b[i] {
+        case 0x22: return string().map { JSONScalar.string($0) }
+        case 0x74: return literal("true") ? .bool(true) : nil
+        case 0x66: return literal("false") ? .bool(false) : nil
+        case 0x6E: return literal("null") ? .null : nil
+        case 0x2D, 0x30...0x39: return integer()
+        default: return nil
+        }
+    }
+
+    mutating func integer() -> JSONScalar? {
+        var neg = false
+        if eat("-") { neg = true }
+        guard i < b.count, b[i] >= 0x30, b[i] <= 0x39 else { return nil }
+        if b[i] == 0x30, i + 1 < b.count, b[i + 1] >= 0x30, b[i + 1] <= 0x39 { return nil }  // leading zero
+        var v = 0
+        while i < b.count, b[i] >= 0x30, b[i] <= 0x39 {
+            let d = Int(b[i] - 0x30)
+            // accumulate negatively so Int.min is representable
+            let (m, o1) = v.multipliedReportingOverflow(by: 10)
+            let (r, o2) = m.subtractingReportingOverflow(d)
+            if o1 || o2 { return nil }
+            v = r
+            i += 1
+        }
+        // a float literal (fraction or exponent) is not an int, whatever its value
+        if i < b.count, b[i] == 0x2E || b[i] == 0x65 || b[i] == 0x45 { return nil }
+        if neg { return .int(v) }
+        if v == Int.min { return nil }
+        return .int(0 - v)
+    }
+
+    mutating func hex4() -> UInt32? {
+        guard i + 4 <= b.count else { return nil }
+        var v: UInt32 = 0
+        for _ in 0..<4 {
+            let c = b[i]
+            let d: UInt32
+            switch c {
+            case 0x30...0x39: d = UInt32(c - 0x30)
+            case 0x61...0x66: d = UInt32(c - 0x61) + 10
+            case 0x41...0x46: d = UInt32(c - 0x41) + 10
+            default: return nil
+            }
+            v = v * 16 + d
+            i += 1
+        }
+        return v
+    }
+
+    mutating func string() -> String? {
+        guard eat("\"") else { return nil }
+        var raw: [UInt8] = []
+        while true {
+            guard i < b.count else { return nil }
+            let c = b[i]
+            i += 1
+            if c == 0x22 { break }
+            if c < 0x20 { return nil }
+            if c != 0x5C { raw.append(c); continue }
+            guard i < b.count else { return nil }
+            let e = b[i]
+            i += 1
+            switch e {
+            case 0x22, 0x5C, 0x2F: raw.append(e)
+            case 0x62: raw.append(0x08)
+            case 0x66: raw.append(0x0C)
+            case 0x6E: raw.append(0x0A)
+            case 0x72: raw.append(0x0D)
+            case 0x74: raw.append(0x09)
+            case 0x75:
+                guard var u = hex4() else { return nil }
+                if u >= 0xD800 && u <= 0xDBFF {
+                    guard i + 1 < b.count, b[i] == 0x5C, b[i + 1] == 0x75 else { return nil }
+                    i += 2
+                    guard let lo = hex4(), lo >= 0xDC00, lo <= 0xDFFF else { return nil }
+                    u = 0x10000 + ((u - 0xD800) << 10) + (lo - 0xDC00)
+                } else if u >= 0xDC00 && u <= 0xDFFF {
+                    return nil
+                }
+                guard let sc = Unicode.Scalar(u) else { return nil }
+                raw.append(contentsOf: Array(String(Character(sc)).utf8))
+            default: return nil
+            }
+        }
+        let text = String(decoding: raw, as: UTF8.self)
+        return Array(text.utf8) == raw ? text : nil  // invalid UTF-8 would have been repaired: reject it
     }
 }
 

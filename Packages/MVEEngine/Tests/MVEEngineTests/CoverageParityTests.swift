@@ -45,8 +45,6 @@ final class CoverageParityTests: XCTestCase {
         }
     }
 
-    private struct RowIn: Decodable { let action: [JSONScalar] }
-
     /// Replays one file: byte-compares every row, tallies coverage, applies the invariants after every action,
     /// and checks prefix replay (P7).
     static func replayFile(_ f: CovFile) -> Tally {
@@ -62,23 +60,23 @@ final class CoverageParityTests: XCTestCase {
         var actions: [[JSONScalar]] = []
         var hashes: [String] = []
         for (k, line) in lines.enumerated() {
-            guard let row = try? JSONDecoder().decode(RowIn.self, from: Data(line.utf8)) else {
+            guard let action = GoldenParityTests.actionField(Data(line.utf8)) else {
                 t.failure = t.failure ?? "\(f.name) line \(k + 1): undecodable"; return t
             }
-            let (ns, evs) = reduce(s, raw: row.action)
+            let (ns, evs) = reduce(s, raw: action)
             let nh = stateHash(ns)
             var reasonText = ""
             for e in evs { if case .rejected(let r) = e { reasonText = r.rawValue } }
-            var built = GoldenParityTests.buildRow(ns, action: row.action)
+            var built = GoldenParityTests.buildRow(ns, action: action)
             let marker = ",\"rng_state\":"
             if let r = built.range(of: marker) { built.replaceSubrange(r, with: ",\"rejected\":\"\(reasonText)\"" + marker) }
             if built != String(line) && t.failure == nil {
-                t.failure = "\(f.name) line \(k + 1) action \(row.action.map { $0.jsonText })\n  want \(line)\n  got  \(built)"
+                t.failure = "\(f.name) line \(k + 1) action \(action.map { $0.jsonText })\n  want \(line)\n  got  \(built)"
             }
-            Invariants.checkStep(prev: s, prevHash: h, raw: row.action, next: ns, nextHash: nh, events: evs,
+            Invariants.checkStep(prev: s, prevHash: h, raw: action, next: ns, nextHash: nh, events: evs,
                                  perQ: &perQ, stats: &t.stats, v: &v)
-            tally(&t, tag: f.tag, raw: row.action, events: evs, rejectedReason: reasonText, prev: s, next: ns)
-            actions.append(row.action)
+            tally(&t, tag: f.tag, raw: action, events: evs, rejectedReason: reasonText, prev: s, next: ns)
+            actions.append(action)
             hashes.append(nh)
             s = ns
             h = nh
@@ -255,7 +253,7 @@ final class CoverageParityTests: XCTestCase {
             var player = RandomPlayer(seed: p)
             let text = try String(contentsOf: f.url, encoding: .utf8)
             for (k, line) in text.split(separator: "\n").enumerated() {
-                let want = try JSONDecoder().decode(RowIn.self, from: Data(line.utf8)).action
+                guard let want = GoldenParityTests.actionField(Data(line.utf8)) else { XCTFail("\(f.name) line \(k + 1): undecodable"); break }
                 let got = player.choose(s)
                 if got != want {
                     XCTFail("\(f.name) line \(k + 1): swift player chose \(got.map { $0.jsonText }), python \(want.map { $0.jsonText })")

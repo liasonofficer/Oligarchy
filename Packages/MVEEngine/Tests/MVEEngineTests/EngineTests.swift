@@ -626,6 +626,39 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(String(decoding: out, as: UTF8.self), #"["a",1,false,null]"#)
     }
 
+    func testEngine_floatLiteralsAreMalformedActions() {
+        // Python's _is_int refuses floats even when integral; the strict parser must too.
+        for text in [#"["borrow",1000.0]"#, #"["borrow",1e2]"#, #"["borrow",1E2]"#, #"["borrow",1e+2]"#,
+                     #"["borrow",-0.0]"#, #"["setStance",1.0,1]"#, #"["usePower",0,2.0]"#] {
+            XCTAssertNil(JSONScalar.parseList(text), text)
+        }
+        XCTAssertEqual(JSONScalar.parseList(#"["borrow",1000]"#), [.string("borrow"), .int(1000)])
+        XCTAssertEqual(JSONScalar.parseList(#"["setRetainer",true]"#), [.string("setRetainer"), .bool(true)])
+        XCTAssertEqual(JSONScalar.parseList(#" [ "setRetainer" , 0 , true ] "#),
+                       [.string("setRetainer"), .int(0), .bool(true)])
+        XCTAssertEqual(JSONScalar.parseList(#"["x",-9223372036854775808,9223372036854775807]"#),
+                       [.string("x"), .int(Int.min), .int(Int.max)])
+        XCTAssertEqual(JSONScalar.parseList(#"["usePower",2,null]"#), [.string("usePower"), .int(2), .null])
+        XCTAssertEqual(JSONScalar.parseList(#"["a\u00e9\n\ud83d\ude00"]"#), [.string("a\u{e9}\n\u{1F600}")])
+        XCTAssertEqual(JSONScalar.parseList("[]"), [])
+        for text in ["", "[", "]", "[1,]", "[,1]", #"[["x"]]"#, #"[{"a":1}]"#, "[01]", "[-]", "[9223372036854775808]",
+                     "[-9223372036854775809]", "[1] x", #"["\ud800"]"#, #"["abc]"#, "[tru]", "1"] {
+            XCTAssertNil(JSONScalar.parseList(text), text)
+        }
+        // end to end: a float literal is rejected as malformedAction and leaves the state untouched
+        let s = actionsState()
+        let h0 = stateHash(s)
+        for text in [#"["borrow",1000.0]"#, #"["borrow",1e2]"#, #"["borrow",1E2]"#] {
+            let raw = JSONScalar.parseList(text)
+            XCTAssertNil(raw)
+            let (ns, ev) = reduce(s, raw: raw ?? [])
+            XCTAssertEqual(ev.map { $0.tag }, ["rejected:malformedAction"])
+            XCTAssertEqual(stateHash(ns), h0)
+        }
+        let ok = reduce(financeState(), raw: JSONScalar.parseList(#"["borrow",1000]"#) ?? [])
+        XCTAssertFalse(isRejected(ok.1))
+    }
+
     func testEngine_malformedStateRejectedNotTrapped() {
         let base = actionsState()
         var s = base
@@ -698,13 +731,14 @@ final class EngineTests: XCTestCase {
 
     private func scalars(_ any: Any) -> [JSONScalar]? {
         guard let data = try? JSONSerialization.data(withJSONObject: any) else { return nil }
-        return try? JSONDecoder().decode([JSONScalar].self, from: data)
+        return JSONScalar.parseList(utf8: Array(data))  // strict: float literals are malformed, as in Python
     }
 
     func testEngine_pythonParityVectors() throws {
         let root = try TestPaths.jsonFixture("engine_vectors.json") as! [String: [[String: Any]]]
         var accepted = 0
         var rejected = 0
+        var skippedPythonRaised = 0
         var verbs: [String: Int] = [:]
         for preset in ["SPEC_V2", "DEFAULT"] {
             for (n, row) in root[preset]!.enumerated() {
@@ -714,7 +748,7 @@ final class EngineTests: XCTestCase {
                 if (row["calibration"] as! NSNumber).boolValue { s.cfg.calibration = true }
                 let h0 = stateHash(s)
                 for (k, op) in (row["ops"] as! [[String: Any]]).enumerated() {
-                    guard let e = op["res"] as? [String: Any] else { continue }  // Python raised: skipped
+                    guard let e = op["res"] as? [String: Any] else { skippedPythonRaised += 1; continue }  // Python raised
                     let tag = "\(preset)#\(n) op\(k) \(op["a"]!) phase=\(s.phase)"
                     let (ns, ev): (GameState, [Event])
                     if let raw = scalars(op["a"]!) {
@@ -737,6 +771,8 @@ final class EngineTests: XCTestCase {
                 }
             }
         }
+        // Vacuous-skip guard: no engine vector may be skipped (Python raised on none of them today).
+        XCTAssertEqual(skippedPythonRaised, 0, "engine vectors skipped because Python raised")
         XCTAssertGreaterThan(accepted, 2000)
         XCTAssertGreaterThan(rejected, 30000)
         for v in ["chooseEvent", "setStance", "setRetainer", "borrow", "repay", "endFinance", "lobby", "buySeat",

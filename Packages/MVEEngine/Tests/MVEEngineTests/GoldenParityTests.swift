@@ -63,7 +63,20 @@ final class GoldenParityTests: XCTestCase {
     // MARK: - Row parsing and building
 
     /// Only the action is decoded; every other field is compared as bytes (rng_state/seed never become numbers).
-    private struct RowIn: Decodable { let action: [JSONScalar] }
+    /// The action text sits between `"action":` and `,"cash":` in the canonical row and goes through the
+    /// strict scalar parser (not JSONDecoder, which would accept `1.0` as an int). nil if absent/unparseable.
+    static func actionField(_ line: Data) -> [JSONScalar]? {
+        let bytes = Array(line)
+        let open = Array(#""action":"#.utf8)
+        let close = Array(#","cash":"#.utf8)
+        func find(_ pat: [UInt8], from: Int) -> Int? {
+            if bytes.count < pat.count || from > bytes.count - pat.count { return nil }
+            for i in from...(bytes.count - pat.count) where Array(bytes[i..<(i + pat.count)]) == pat { return i }
+            return nil
+        }
+        guard let o = find(open, from: 0), let c = find(close, from: o + open.count) else { return nil }
+        return JSONScalar.parseList(utf8: Array(bytes[(o + open.count)..<c]))
+    }
 
     static func actionText(_ a: [JSONScalar]) -> String {
         "[" + a.map { $0.jsonText }.joined(separator: ",") + "]"
@@ -121,7 +134,6 @@ final class GoldenParityTests: XCTestCase {
             start = i + 1
         }
         var state = newGame(seed: seed, config: config)
-        let decoder = JSONDecoder()
         for (k0, lb) in lineBytes.enumerated() {
             let k = k0 + 1
             guard !lb.isEmpty, let golden = String(data: lb, encoding: .utf8) else {
@@ -132,11 +144,10 @@ final class GoldenParityTests: XCTestCase {
                 res.failure = "\(file):\(k): line after runOver"
                 return res
             }
-            guard let row = try? decoder.decode(RowIn.self, from: lb) else {
+            guard let a = actionField(lb) else {
                 res.failure = "\(file):\(k): undecodable row: \(golden)"
                 return res
             }
-            let a = row.action
             if case .string(let name)? = a.first {
                 if name == "setRetainer", a.count == 3, case .bool = a[2] { res.setRetainerBool += 1 }
                 if name == "borrow", a.count == 2, case .int = a[1] { res.borrowInt += 1 }
@@ -227,11 +238,10 @@ final class GoldenParityTests: XCTestCase {
     static func runRecord(_ url: URL, config: Config) -> Run? {
         guard let (seed, _) = parseName(url.lastPathComponent),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-        let d = JSONDecoder()
         var actions: [[JSONScalar]] = []
         for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
-            guard let r = try? d.decode(RowIn.self, from: Data(line.utf8)) else { return nil }
-            actions.append(r.action)
+            guard let a = actionField(Data(line.utf8)) else { return nil }
+            actions.append(a)
         }
         let (s, events) = replay(seed: seed, rawActions: actions, config: config)
         var div = false, mar = false
