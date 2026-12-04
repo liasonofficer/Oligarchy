@@ -29,18 +29,16 @@ struct StartView: View {
                         .accessibilityIdentifier("start.howTo")
                 }
                 Section("Run history") {
-                    Text(runCount == 1 ? "1 run recorded" : "\(runCount) runs recorded")
-                        .foregroundStyle(.secondary)
+                    NavigationLink {
+                        HistoryView(history: history)
+                    } label: {
+                        Text(runCount == 1 ? "1 run recorded" : "\(runCount) runs recorded")
+                    }
+                    .accessibilityIdentifier("start.history")
                 }
             }
             .navigationTitle("Plutocracy")
-            .sheet(isPresented: $showHowTo) {
-                NavigationStack {
-                    Text("How to play is coming soon.").padding()
-                        .navigationTitle("How to play")
-                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showHowTo = false } } }
-                }
-            }
+            .sheet(isPresented: $showHowTo) { HowToPlayView() }
             .onAppear(perform: refresh)
         }
     }

@@ -25,6 +25,22 @@ struct MenuRowView: View {
     }
 }
 
+/// Four numbers in a row, or a 2x2 grid at accessibility sizes (capped there so the strip leaves room for the screen).
+struct StripGrid<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        if size.isAccessibilitySize {
+            LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                      alignment: .leading, spacing: 4, content: content)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        } else {
+            HStack(content: content)
+        }
+    }
+}
+
 /// Compact numbers strip with a button for the full dashboard (a sheet), so the phase view gets the screen.
 struct StatusStrip: View {
     let model: DashboardModel
@@ -34,13 +50,10 @@ struct StatusStrip: View {
         Button { showDashboard = true } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Q\(model.quarter)/\(model.quarters) \(model.phase)").font(.caption).foregroundStyle(.secondary)
-                HStack {
+                StripGrid {
                     Text("Cash \(model.cashText)").accessibilityLabel(model.labels.cash)
-                    Spacer()
                     Text("Debt \(model.debtText)").accessibilityLabel(model.labels.debt)
-                    Spacer()
                     Text("Heat \(model.heat)").accessibilityLabel(model.labels.heat)
-                    Spacer()
                     Text("Inf \(model.influence)").accessibilityLabel(model.labels.influence)
                 }
                 .font(.footnote.monospacedDigit())
@@ -160,11 +173,24 @@ struct AmountSheet: View {
             Form {
                 Section {
                     Text(row.title)
-                    if let spec = row.amount { Text("Allowed: \(spec.rangeText)").font(.footnote).foregroundStyle(.secondary) }
+                    if let spec = row.amount {
+                        Text("Allowed: \(spec.rangeText)").font(.footnote).foregroundStyle(.secondary)
+                    }
+                    if row.amount?.range != nil {
+                        Text("Exact: \(Exact.money(range.lowerBound)) to \(Exact.money(range.upperBound))")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .accessibilityIdentifier("amount.exactRange")
+                    }
                 }
                 Section("Amount (thousands of dollars)") {
                     Stepper(value: $value, in: range, step: step) {
-                        Text(Fmt.money(value)).monospacedDigit().accessibilityIdentifier("amount.value")
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(Fmt.money(value)).monospacedDigit().accessibilityIdentifier("amount.value")
+                            Text(Exact.money(value)).font(.footnote).foregroundStyle(.secondary)
+                                .monospacedDigit().accessibilityIdentifier("amount.exact")
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("\(Fmt.spokenMoney(value)), exactly \(Exact.spoken(value))")
                     }
                     .accessibilityIdentifier("amount.stepper")
                     TextField("Amount", text: $text)
@@ -172,14 +198,14 @@ struct AmountSheet: View {
                         .focused($focused)
                         .accessibilityIdentifier("amount.field")
                         .accessibilityLabel("Amount in thousands of dollars")
-                    HStack {
+                    AdaptiveStack {
                         chip("Min", id: "min", range.lowerBound)
                         chip("Half", id: "half", range.lowerBound + (range.upperBound - range.lowerBound) / 2)
                         chip("Max", id: "max", range.upperBound)
                     }
                     .buttonStyle(.bordered)
                     if !valid {
-                        Text("Enter an amount from \(Fmt.money(range.lowerBound)) to \(Fmt.money(range.upperBound)).")
+                        Text("Enter an amount from \(Exact.money(range.lowerBound)) to \(Exact.money(range.upperBound)).")
                             .font(.footnote).foregroundStyle(.red)
                     }
                 }
@@ -201,12 +227,12 @@ struct AmountSheet: View {
                 if let v = Int(digits), v != value { value = min(max(v, range.lowerBound), range.upperBound) }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 
     private func chip(_ title: String, id: String, _ v: Int) -> some View {
         Button(title) { set(v) }
-            .accessibilityLabel("\(title), \(Fmt.money(v))")
+            .accessibilityLabel("\(title), \(Exact.spoken(v))")
             .accessibilityIdentifier("amount.chip.\(id)")
     }
 
@@ -220,26 +246,5 @@ struct AmountSheet: View {
         case .lobby: controller.perform(.lobby(value))
         }
         dismiss()
-    }
-}
-
-// MARK: Minimal summary (V9 polishes)
-
-struct SummaryView: View {
-    let controller: GameController
-    let model: QuarterSummaryModel
-
-    var body: some View {
-        List {
-            Section {
-                Text(model.title).font(.headline).accessibilityIdentifier("summary.title")
-            }
-            Section("What happened") {
-                ForEach(Array(model.lines.enumerated()), id: \.offset) { _, l in Text(l) }
-            }
-            Section {
-                Button("Continue") { controller.dismissSummary() }.accessibilityIdentifier("summary.continue")
-            }
-        }
     }
 }

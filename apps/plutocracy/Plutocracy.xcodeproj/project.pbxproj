@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0005FB4E80C15C2221D5B6BF /* ScreenViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2BDB7A3B37F800F80C9C5B6 /* ScreenViews.swift */; };
 		02D6CA4B1284A1F97CB8F6FA /* StartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B857F0AC4204FB4A348D7031 /* StartView.swift */; };
 		0CF52AA0E45D6CEBE88FEF29 /* PlutocracyUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D5EB5130A829B861629509 /* PlutocracyUITests.swift */; };
 		1D89F49E0D2ECFB0E7560DD8 /* PlutocracyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 33D13CF714521033FF0F05D0 /* PlutocracyCore */; };
@@ -38,6 +39,7 @@
 		B857F0AC4204FB4A348D7031 /* StartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartView.swift; sourceTree = "<group>"; };
 		BC7D5B7F0A3F8DB148E56B5F /* PlutocracyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PlutocracyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEFB986EEB096A946A0A3550 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		E2BDB7A3B37F800F80C9C5B6 /* ScreenViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenViews.swift; sourceTree = "<group>"; };
 		F197CB1985B47A8DBD9F81E7 /* PlutocracyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlutocracyApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -87,6 +89,7 @@
 				B0C8A0514BD5E38EB2589940 /* MenuViews.swift */,
 				F197CB1985B47A8DBD9F81E7 /* PlutocracyApp.swift */,
 				BEFB986EEB096A946A0A3550 /* RootView.swift */,
+				E2BDB7A3B37F800F80C9C5B6 /* ScreenViews.swift */,
 				B857F0AC4204FB4A348D7031 /* StartView.swift */,
 			);
 			path = Plutocracy;
@@ -195,6 +198,7 @@
 				1EA4BB5145530CEA4A990AE9 /* MenuViews.swift in Sources */,
 				51C1A7220CEE6F5905472859 /* PlutocracyApp.swift in Sources */,
 				6672F351C90E2E505AF8109B /* RootView.swift in Sources */,
+				0005FB4E80C15C2221D5B6BF /* ScreenViews.swift in Sources */,
 				02D6CA4B1284A1F97CB8F6FA /* StartView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

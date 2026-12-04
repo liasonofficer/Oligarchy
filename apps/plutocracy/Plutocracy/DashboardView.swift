@@ -56,13 +56,7 @@ struct DashboardView: View {
     }
 
     private func row(_ title: String, _ value: String, label: String) -> some View {
-        HStack {
-            Text(title)
-            Spacer()
-            Text(value).foregroundStyle(.secondary).monospacedDigit()
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
+        KeyValueRow(title: title, value: value, label: label, id: "dash." + title.lowercased().replacingOccurrences(of: " ", with: "."))
     }
 }
 

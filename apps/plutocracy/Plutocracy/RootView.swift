@@ -35,9 +35,13 @@ struct RootView: View {
                 }
             }
         case .runOver:
-            StubView(title: controller.snapshot.map { RunOverModel($0).headline } ?? "Run over")
+            if let s = controller.snapshot {
+                RunOverView(controller: controller, model: RunOverModel(s))
+            } else {
+                ErrorView(controller: controller, code: "noRunState")
+            }
         case .error(let code):
-            StubView(title: "Error: \(code)")
+            ErrorView(controller: controller, code: code)
         }
     }
 }
@@ -65,17 +69,5 @@ struct RunScaffold<Content: View>: View {
                 }
             }
         }
-    }
-}
-
-struct StubView: View {
-    let title: String
-    var body: some View {
-        Text(title)
-            .font(.headline)
-            .multilineTextAlignment(.center)
-            .padding()
-            .frame(maxWidth: .infinity)
-            .accessibilityIdentifier("stub.title")
     }
 }
