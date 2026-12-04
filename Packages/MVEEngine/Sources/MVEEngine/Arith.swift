@@ -16,7 +16,7 @@ public func bp(_ x: Int, _ r: Int) -> Int {
 }
 
 /// Floor integer square root by binary search (n >= 0). Named isqrtFloor so the U19 grep (sqrt followed by a paren) stays clean.
-public func isqrtFloor(_ n: Int) -> Int {
+func isqrtFloor(_ n: Int) -> Int {
     precondition(n >= 0, "isqrt of negative")
     // 3037000500 is the smallest integer whose square exceeds Int.max, so no square below overflows.
     let limit = 3_037_000_500
@@ -37,7 +37,7 @@ public func isqrtFloor(_ n: Int) -> Int {
     return lo
 }
 
-public func clamp(_ x: Int, _ lo: Int, _ hi: Int) -> Int {
+func clamp(_ x: Int, _ lo: Int, _ hi: Int) -> Int {
     precondition(lo <= hi)
     return x < lo ? lo : (x > hi ? hi : x)
 }

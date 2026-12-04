@@ -55,7 +55,7 @@ public struct GameSession: Sendable, Equatable {
     }
 
     @discardableResult
-    public mutating func apply(_ a: Action) -> ApplyResult {
+    mutating func apply(_ a: Action) -> ApplyResult {
         let (next, events) = reduce(state, a)
         if let first = events.first, case .rejected(let reason) = first {
             return .rejected(reason)

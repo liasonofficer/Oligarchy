@@ -24,4 +24,10 @@ check read_rng       fail 'let _ = s.rngState' 'inaccessible|no member .rngState
 check read_cash      ok   'let _ = session.state.cash'
 check legal_actions  ok   'let _ = legalActions(s)'
 check save_decode    ok   'let _ = SaveCodec.decode("x")'
+check apply_mutating fail 'var x = session; x.apply(.advance)' 'inaccessible|no member .apply.|cannot find|is internal'
+check applying_ok    ok   'let _ = session.applying(.advance)'
+check event_cost     fail 'let _ = eventCost(s, 1)' 'cannot find .eventCost.|inaccessible'
+check event_options  fail 'let _ = eventOptions(s, 1)' 'cannot find .eventOptions.|inaccessible'
+check save_header    fail 'let _: SaveHeader? = nil' 'cannot find type .SaveHeader.|inaccessible'
+check clamp_hidden   fail 'let _ = clamp(1, 0, 2)' 'cannot find .clamp.|inaccessible'
 exit $fail

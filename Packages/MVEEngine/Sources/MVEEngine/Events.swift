@@ -99,7 +99,7 @@ extension SettleEvent {
 }
 
 /// Cost of option A: (cash, influence). card in 1...12.
-public func eventCost(_ state: GameState, _ card: Int) -> (cash: Int, influence: Int) {
+func eventCost(_ state: GameState, _ card: Int) -> (cash: Int, influence: Int) {
     precondition(card >= 1 && card <= 12, "unknown card")
     switch card {
     case 1, 2: return (4000, 0)
@@ -112,7 +112,7 @@ public func eventCost(_ state: GameState, _ card: Int) -> (cash: Int, influence:
 }
 
 /// Offered choices: card 12 is a single non-choice (A); otherwise [A, B] when A is affordable, else [B].
-public func eventOptions(_ state: GameState, _ card: Int) -> [EventChoice] {
+func eventOptions(_ state: GameState, _ card: Int) -> [EventChoice] {
     precondition(card >= 1 && card <= 12, "unknown card")
     if card == 12 { return [.a] }
     let c = eventCost(state, card)

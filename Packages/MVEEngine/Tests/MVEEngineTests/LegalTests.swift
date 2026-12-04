@@ -238,6 +238,10 @@ final class LegalTests: XCTestCase {
                     let (post, _) = reduce(s, .usePower(office: 1, target: nil)); checks += 1
                     if s.cash - post.cash != m.quash.cashCost || post.heat - s.heat != m.quash.heatDelta { fail.append("\(f.name) quash") }
                 }
+                if m.audit.availability.isAvailable, let t = m.auditTargets.first(where: { $0.availability.isAvailable }) {
+                    let (post, _) = reduce(s, .usePower(office: 0, target: t.firm)); checks += 1
+                    if m.audit.heatDelta != post.heat - s.heat { fail.append("\(f.name) audit") }
+                }
                 if m.subsidy.availability.isAvailable {
                     let (post, _) = reduce(s, .usePower(office: 2, target: nil)); checks += 1
                     if post.cash - s.cash != m.subsidy.cashGain || post.heat - s.heat != m.subsidy.heatDelta { fail.append("\(f.name) subsidy") }
@@ -338,9 +342,8 @@ final class LegalTests: XCTestCase {
         rich.phase = .actions
         rich.q = 4
         var bad: [String] = []
-        var s0 = newGame(seed: 11)
+        let s0 = newGame(seed: 11)
         for st in [s0, { var t = s0; t.phase = .finance; return t }(), rich] { walk(legalActions(st), "legal", &bad) }
-        s0.phase = .event
         XCTAssertEqual(bad, [])
 
         // 2. The output depends on the current card but on no other deck slot and on no RNG state.

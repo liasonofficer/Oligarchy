@@ -91,6 +91,7 @@ final class SaveTests: XCTestCase {
             case .success(let d):
                 XCTAssertEqual(d.hash, recorded, url.lastPathComponent)
                 XCTAssertEqual(d.actions, s.actions)
+                XCTAssertEqual(d, s, url.lastPathComponent)
                 XCTAssertEqual(SaveCodec.encode(d), t1, url.lastPathComponent)
             }
         }
@@ -170,6 +171,7 @@ final class SaveTests: XCTestCase {
                     XCTAssertEqual(d.hash, s.hash, "\(f.name) cut \(k)")
                     XCTAssertEqual(d.state.phase, s.state.phase, "\(f.name) cut \(k)")
                     XCTAssertEqual(d.actions.count, k)
+                    XCTAssertEqual(d, s, "\(f.name) cut \(k)")
                 }
             }
         }

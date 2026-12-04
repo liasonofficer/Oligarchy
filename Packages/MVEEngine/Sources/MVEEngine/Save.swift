@@ -24,7 +24,7 @@ public enum SaveError: Error, Equatable, Sendable {
 }
 
 /// The parsed header line of a save.
-public struct SaveHeader: Sendable, Equatable {
+struct SaveHeader: Sendable, Equatable {
     public let formatVersion: Int
     public let rulesVersion: String
     public let preset: String

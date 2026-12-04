@@ -15,15 +15,15 @@ public enum SettleEvent: Sendable, Equatable {
     case bankruptcy
 }
 
-public func controlled(_ f: Firm) -> Bool { f.seats >= 2 }
+func controlled(_ f: Firm) -> Bool { f.seats >= 2 }
 
-public func stanceWeight(_ stance: Int, _ cfg: Config) -> Int {
+func stanceWeight(_ stance: Int, _ cfg: Config) -> Int {
     if stance == stancePredatory { return cfg.weightPredatory }
     if stance == stanceGouge { return cfg.weightGouge }
     return cfg.weightStandard
 }
 
-public func stanceMod(_ stance: Int, _ cfg: Config) -> Int {
+func stanceMod(_ stance: Int, _ cfg: Config) -> Int {
     if stance == stancePredatory { return cfg.modPredatoryBp }
     if stance == stanceGouge { return cfg.modGougeBp }
     return 0
@@ -152,7 +152,7 @@ func payRetainers(_ state: GameState) -> GameState {
     return s
 }
 
-public func collateral(_ state: GameState) -> Int {
+func collateral(_ state: GameState) -> Int {
     var t = 0
     for f in state.firms { t += tdiv(f.vc * f.seats, 3) }
     return t

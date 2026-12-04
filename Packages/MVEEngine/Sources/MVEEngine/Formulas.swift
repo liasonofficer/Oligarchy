@@ -35,7 +35,7 @@ public func seatPrice(_ pb: Int, _ seatNo: Int, _ heat: Int, _ audited: Bool, _ 
 }
 
 /// Funding value: valueMult * bp(rev, mbase).
-public func fund(_ rev: Int, _ mbase: Int, _ cfg: Config = .default) -> Int {
+func fund(_ rev: Int, _ mbase: Int, _ cfg: Config = .default) -> Int {
     cfg.valueMult * bp(rev, mbase)
 }
 
