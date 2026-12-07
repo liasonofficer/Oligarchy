@@ -83,7 +83,7 @@ struct SummaryView: View {
                         + "Debt went from \(Fmt.spokenMoney(model.debtBefore)) to \(Fmt.spokenMoney(model.debtAfter))")
                     .accessibilityIdentifier("summary.cash")
                 Text(model.heatLine).accessibilityLabel(
-                    "Heat went from \(model.heatBefore) to \(model.heatAfter)")
+                    "Antitrust Risk went from \(model.heatBefore) to \(model.heatAfter)")
                     .accessibilityIdentifier("summary.heat")
                 Text("Net worth score S: \(Fmt.money(model.score))")
                     .accessibilityLabel("Net worth score S, \(Fmt.spokenMoney(model.score))")
@@ -188,7 +188,7 @@ struct HowToPlayView: View {
         ("Each quarter", "An event card (pick an option), then Finance (borrow, repay, set stances, retainers), "
             + "then Actions (buy seats, lobby, hold offices, spin the press). Then end the quarter and the market settles."),
         ("Firms and control", "You control a firm once you hold 2 of its 3 seats. Controlled firms are the ones you steer."),
-        ("Heat", "Aggressive moves raise Heat. High Heat invites a Justice Department probe, and reaching the "
+        ("Antitrust Risk", "Aggressive moves raise it. High risk invites a Justice Department probe, and reaching the "
             + "limit means you are indicted and the run ends."),
         ("Debt", "You can borrow up to your credit limit. If you cannot cover your debt, you go bankrupt and the run ends."),
         ("Greyed rows", "A greyed row cannot be used right now. It says why, underneath."),

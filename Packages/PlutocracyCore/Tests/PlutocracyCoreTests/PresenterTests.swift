@@ -260,9 +260,9 @@ final class PresenterTests: XCTestCase {
         XCTAssertEqual(d.debtText, "$0.00M")
         XCTAssertEqual(d.influence, 10)
         XCTAssertEqual(d.heat, 5)
-        XCTAssertEqual(d.indictLine, "Heat 5 (indicted at 100)")
-        XCTAssertEqual(d.dojLine, "DOJ probe chance at this Heat: \(Fmt.pct(dojP(5, false, s.cfg)))")
-        XCTAssertTrue(d.dojNote.contains("post-settlement Heat"))
+        XCTAssertEqual(d.indictLine, "Antitrust Risk 5 (indicted at 100)")
+        XCTAssertEqual(d.dojLine, "DOJ probe chance at this Antitrust Risk: \(Fmt.pct(dojP(5, false, s.cfg)))")
+        XCTAssertTrue(d.dojNote.contains("post-settlement risk"))
         XCTAssertNil(d.agShiftNote)
         XCTAssertEqual(d.apLine, "Action points 2/2   finance actions 0/16")
         XCTAssertEqual(d.firms.count, 4)
@@ -303,8 +303,8 @@ final class PresenterTests: XCTestCase {
         XCTAssertEqual(l.debt, "Debt, 0.00 million dollars")
         XCTAssertTrue(l.dMax.hasPrefix("Credit limit D max, "))
         XCTAssertEqual(l.influence, "Influence, 10 points")
-        XCTAssertEqual(l.heat, "Heat, 5 of 100. Indicted at 100")
-        XCTAssertTrue(l.doj.hasPrefix("DOJ probe chance at this Heat, ") && l.doj.hasSuffix(" percent"))
+        XCTAssertEqual(l.heat, "Antitrust Risk, 5 of 100. Indicted at 100")
+        XCTAssertTrue(l.doj.hasPrefix("DOJ probe chance at this Antitrust Risk, ") && l.doj.hasSuffix(" percent"))
         XCTAssertTrue(l.score.hasPrefix("Net worth score S, "))
         for t in [l.cash, l.debt, l.dMax, l.influence, l.heat, l.doj, l.score] {
             XCTAssertFalse(t.isEmpty)
@@ -323,7 +323,7 @@ final class PresenterTests: XCTestCase {
         "Firm profit this quarter (Pi): C1 $5.11M, C2 $1.44M, C3 $3.90M, C4 $9.49M",
         "Retainers paid: Regulator",
         "Cash $2.24M -> $0.00M (-$2.24M), debt $22.52M -> $10.34M",
-        "Heat 83 -> 73",
+        "Antitrust Risk 83 -> 73",
         "DOJ roll: chance 69.00%, rolled 5921 of 10000 -> HIT, a divestiture follows.",
         "DIVESTITURE: forced to give up seat 2 of C1 for $10.20M.",
         "Margin call: $1.98M of your cash was swept to the lenders.",
@@ -370,8 +370,8 @@ final class PresenterTests: XCTestCase {
                 if (a == .advance || a == .endActions), s.state.indicted != 0 {
                     let m = QuarterSummaryModel(try XCTUnwrap(s.lastAdvance()))
                     XCTAssertTrue(m.indicted)
-                    XCTAssertEqual(m.indictmentLine, "You were INDICTED (Heat reached 100).")
-                    XCTAssertTrue(m.lines.contains("You were INDICTED (Heat reached 100)."))
+                    XCTAssertEqual(m.indictmentLine, "You were INDICTED (Antitrust Risk reached 100).")
+                    XCTAssertTrue(m.lines.contains("You were INDICTED (Antitrust Risk reached 100)."))
                     return
                 }
             }

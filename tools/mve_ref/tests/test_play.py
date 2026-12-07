@@ -176,7 +176,7 @@ def test_screen_content_and_greyed_reasons():
         s, evs = reduce(s, ("chooseEvent", "A"))
     assert s.phase == "finance"
     text = "\n".join(play.screen_lines(s))
-    for needle in ("QUARTER 1 of 12", "Cash", "D_max", "Influence", "Heat", "DOJ probe chance", "C1", "Regulator",
+    for needle in ("QUARTER 1 of 12", "Cash", "D_max", "Influence", "Antitrust Risk", "DOJ probe chance", "C1", "Regulator",
                    "score so far"):
         assert needle in text
     ents = play.finance_entries(s)

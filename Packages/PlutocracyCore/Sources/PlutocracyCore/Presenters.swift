@@ -98,7 +98,7 @@ public enum Names {
         case .actions: return "Actions"
         case .aiRivals: return "Rivals"
         case .settlement: return "Settlement"
-        case .heatDoj: return "Heat and DOJ"
+        case .heatDoj: return "Risk and DOJ"
         case .runOver: return "Run over"
         }
     }
@@ -184,7 +184,7 @@ public enum VoiceOver {
     public static func debt(_ k: Int) -> String { "Debt, \(Fmt.spokenMoney(k))" }
     public static func dMax(_ k: Int) -> String { "Credit limit D max, \(Fmt.spokenMoney(k))" }
     public static func influence(_ n: Int) -> String { "Influence, \(n) points" }
-    public static func heat(_ h: Int, indictAt: Int) -> String { "Heat, \(h) of \(indictAt). Indicted at \(indictAt)" }
-    public static func doj(_ bp: Int) -> String { "DOJ probe chance at this Heat, \(Fmt.pct(bp).dropLast()) percent" }
+    public static func heat(_ h: Int, indictAt: Int) -> String { "Antitrust Risk, \(h) of \(indictAt). Indicted at \(indictAt)" }
+    public static func doj(_ bp: Int) -> String { "DOJ probe chance at this Antitrust Risk, \(Fmt.pct(bp).dropLast()) percent" }
     public static func score(_ k: Int) -> String { "Net worth score S, \(Fmt.spokenMoney(k))" }
 }

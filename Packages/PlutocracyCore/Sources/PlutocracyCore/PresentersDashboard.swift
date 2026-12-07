@@ -56,10 +56,10 @@ public struct DashboardModel: Equatable, Sendable {
     public let influence: Int
     public let heat: Int
     public let indictHeat: Int
-    public let indictLine: String      // "Heat 5 (indicted at 100)"
-    public let dojBp: Int              // chance at the CURRENT Heat
-    public let dojLine: String         // "DOJ probe chance at this Heat: 23.93%"
-    public let dojNote: String         // current Heat vs post-settlement Heat
+    public let indictLine: String      // "Antitrust Risk 5 (indicted at 100)"
+    public let dojBp: Int              // chance at the CURRENT Antitrust Risk
+    public let dojLine: String         // "DOJ probe chance at this Antitrust Risk: 23.93%"
+    public let dojNote: String         // current Antitrust Risk vs post-settlement Antitrust Risk
     public let agShiftNote: String?    // only while the Attorney General is held
     public let ap: Int
     public let apMax: Int
@@ -93,12 +93,12 @@ public struct DashboardModel: Equatable, Sendable {
         influence = s.influence
         heat = s.heat
         indictHeat = cfg.indictHeat
-        indictLine = "Heat \(s.heat) (indicted at \(cfg.indictHeat))"
+        indictLine = "Antitrust Risk \(s.heat) (indicted at \(cfg.indictHeat))"
         dojBp = p
-        dojLine = "DOJ probe chance at this Heat: \(Fmt.pct(p))"
-        dojNote = "This is the chance at your current Heat. Heat is updated at settlement before the DOJ roll, "
-            + "so the roll uses the post-settlement Heat. Heat \(cfg.seatHotHeat) or more makes seats and interest dearer."
-        agShiftNote = held ? "Attorney General in office: -\(cfg.agShift) Heat shift" : nil
+        dojLine = "DOJ probe chance at this Antitrust Risk: \(Fmt.pct(p))"
+        dojNote = "This is the chance at your current Antitrust Risk. It is updated at settlement before the DOJ roll, "
+            + "so the roll uses the post-settlement risk. Antitrust Risk \(cfg.seatHotHeat) or more makes seats and interest dearer."
+        agShiftNote = held ? "Attorney General in office: -\(cfg.agShift) Antitrust Risk shift" : nil
         ap = s.ap
         apMax = cfg.apPerQuarter
         financeActions = s.financeActions

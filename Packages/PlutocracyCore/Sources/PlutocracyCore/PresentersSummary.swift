@@ -21,11 +21,11 @@ public enum EventText {
         case .officeCaptured(let o): return "Captured the \(Names.office(o)) office."
         case .reinforced(let o, let l): return "Reinforced \(Names.office(o)): loyalty is now \(l)."
         case .lobby(let x, let di): return "Lobbied with \(Fmt.money(x)): +\(di) Influence."
-        case .prSpin(let a): return "PR spin: Heat -\(a)."
+        case .prSpin(let a): return "PR spin: Antitrust Risk -\(a)."
         case .targetedAudit(let t):
-            return "Audit launched on \(Fmt.firmName(t)) (its margin suffers, seats get cheaper, Heat up)."
-        case .quashProbe(let a): return "Probe quashed: Heat -\(a)."
-        case .emergencySubsidy(let c): return "Emergency subsidy received: +\(Fmt.money(c)) cash (and Heat up)."
+            return "Audit launched on \(Fmt.firmName(t)) (its margin suffers, seats get cheaper, Antitrust Risk up)."
+        case .quashProbe(let a): return "Probe quashed: Antitrust Risk -\(a)."
+        case .emergencySubsidy(let c): return "Emergency subsidy received: +\(Fmt.money(c)) cash (and Antitrust Risk up)."
         case .counterLobby(let o, let l): return "Rival counter-lobbying: \(Names.office(o)) loyalty fell to \(l)."
         case .settle(let se):
             switch se {
@@ -37,7 +37,7 @@ public enum EventText {
                 return "MARGIN CALL: a seat of \(Fmt.firmName(f)) (seat \(n)) was force-sold for \(Fmt.money(p))."
             case .bankruptcy: return "BANKRUPTCY: you cannot cover your debt."
             }
-        case .heatUpdated(let h): return "Heat after the quarter's update: \(h)."
+        case .heatUpdated(let h): return "Antitrust Risk after the quarter's update: \(h)."
         case .officeLost(let o): return "You LOST the \(Names.office(o)) office (loyalty fell too low)."
         case .dojRoll(let p, let roll, let hit):
             return "DOJ roll: chance \(Fmt.pct(p)), rolled \(roll) of 10000 -> "
@@ -84,7 +84,7 @@ public struct QuarterSummaryModel: Equatable, Sendable {
         "Cash \(Fmt.money(cashBefore)) -> \(Fmt.money(cashAfter)) (\(Fmt.signedMoney(cashAfter - cashBefore))), "
             + "debt \(Fmt.money(debtBefore)) -> \(Fmt.money(debtAfter))"
     }
-    public var heatLine: String { "Heat \(heatBefore) -> \(heatAfter)" }
+    public var heatLine: String { "Antitrust Risk \(heatBefore) -> \(heatAfter)" }
 
     public init(_ r: AdvanceRecord) {
         let pre = r.pre, post = r.post
@@ -120,7 +120,7 @@ public struct QuarterSummaryModel: Equatable, Sendable {
         eventLines = extra
         dojLine = doj
         indicted = post.indicted != 0
-        indictmentLine = post.indicted != 0 ? "You were INDICTED (Heat reached \(post.cfg.indictHeat))." : nil
+        indictmentLine = post.indicted != 0 ? "You were INDICTED (Antitrust Risk reached \(post.cfg.indictHeat))." : nil
         score = positionScore(post)
 
         var out = [title]
@@ -129,7 +129,7 @@ public struct QuarterSummaryModel: Equatable, Sendable {
         if !retainersPaid.isEmpty { out.append("Retainers paid: " + retainersPaid.joined(separator: ", ")) }
         out.append("Cash \(Fmt.money(pre.cash)) -> \(Fmt.money(post.cash)) (\(Fmt.signedMoney(post.cash - pre.cash))), "
             + "debt \(Fmt.money(pre.debt)) -> \(Fmt.money(post.debt))")
-        out.append("Heat \(pre.heat) -> \(post.heat)")
+        out.append("Antitrust Risk \(pre.heat) -> \(post.heat)")
         out.append(contentsOf: extra)
         if let l = indictmentLine { out.append(l) }
         out.append("Net-worth score S now \(Fmt.money(score))")
@@ -153,7 +153,7 @@ public struct RunOverModel: Equatable, Sendable {
         headline = "RUN OVER: \(st.uppercased())"
         score = s.score
         scoreText = "Final score: \(Fmt.money(s.score))"
-        finalPosition = "Final position: cash \(Fmt.money(s.cash)), debt \(Fmt.money(s.debt)), Heat \(s.heat), "
+        finalPosition = "Final position: cash \(Fmt.money(s.cash)), debt \(Fmt.money(s.debt)), Antitrust Risk \(s.heat), "
             + "quarters played \(s.q)"
         yardsticks = Yardsticks.all
         yardstickNote = Yardsticks.note

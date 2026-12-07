@@ -14,7 +14,7 @@ struct DashboardView: View {
                 row("Net worth", model.scoreText, label: model.labels.score)
                 Text(model.apLine).font(.footnote).foregroundStyle(.secondary)
             }
-            Section("Heat") {
+            Section("Antitrust Risk") {
                 HeatGauge(heat: model.heat, limit: model.indictHeat)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(model.labels.heat)

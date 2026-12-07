@@ -53,7 +53,7 @@ struct StatusStrip: View {
                 StripGrid {
                     Text("Cash \(model.cashText)").accessibilityLabel(model.labels.cash)
                     Text("Debt \(model.debtText)").accessibilityLabel(model.labels.debt)
-                    Text("Heat \(model.heat)").accessibilityLabel(model.labels.heat)
+                    Text("Risk \(model.heat)").accessibilityLabel(model.labels.heat)
                     Text("Inf \(model.influence)").accessibilityLabel(model.labels.influence)
                 }
                 .font(.footnote.monospacedDigit())

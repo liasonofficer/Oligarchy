@@ -139,10 +139,10 @@ def screen_lines(s):
              "=" * 66,
              "Cash %s   Debt %s   D_max (credit limit) %s   Influence %d" % (
                  money(s.cash), money(s.debt), money(d_max(s)), s.influence),
-             "Heat %d (indicted at %d). DOJ probe chance at this Heat: %s%s" % (
+             "Antitrust Risk %d (indicted at %d). DOJ probe chance at this Antitrust Risk: %s%s" % (
                  s.heat, cfg.indict_heat, pct(p),
-                 "  [Attorney General in office: -%d Heat shift]" % cfg.ag_shift if s.offices[1].held else ""),
-             "  (Heat is updated at settlement before the DOJ roll; Heat >= %d makes seats and interest dearer)"
+                 "  [Attorney General in office: -%d Antitrust Risk shift]" % cfg.ag_shift if s.offices[1].held else ""),
+             "  (Antitrust Risk is updated at settlement before the DOJ roll; Antitrust Risk >= %d makes seats and interest dearer)"
              % cfg.seat_hot_heat,
              "Action points %d/%d   finance actions %d/%d" % (s.ap, cfg.ap_per_quarter, s.finance_actions,
                                                              cfg.finance_action_cap)]
@@ -204,13 +204,13 @@ def say(e):
     if n == "lobby":
         return "Lobbied with %s: +%d Influence." % (money(e[1]), e[2])
     if n == "prSpin":
-        return "PR spin: Heat -%d." % e[1]
+        return "PR spin: Antitrust Risk -%d." % e[1]
     if n == "targetedAudit":
-        return "Audit launched on %s (its margin suffers, seats get cheaper, Heat up)." % firm_name(e[1])
+        return "Audit launched on %s (its margin suffers, seats get cheaper, Antitrust Risk up)." % firm_name(e[1])
     if n == "quashProbe":
-        return "Probe quashed: Heat -%d." % e[1]
+        return "Probe quashed: Antitrust Risk -%d." % e[1]
     if n == "emergencySubsidy":
-        return "Emergency subsidy received: +%s cash (and Heat up)." % money(e[1])
+        return "Emergency subsidy received: +%s cash (and Antitrust Risk up)." % money(e[1])
     if n == "counterLobby":
         return "Rival counter-lobbying: %s loyalty fell to %d." % (office_name(e[1]), e[2])
     if n == "sharesUpdated":
@@ -222,7 +222,7 @@ def say(e):
     if n == "bankruptcy":
         return "BANKRUPTCY: you cannot cover your debt."
     if n == "heatUpdated":
-        return "Heat after the quarter's update: %d." % e[1]
+        return "Antitrust Risk after the quarter's update: %d." % e[1]
     if n == "officeLost":
         return "You LOST the %s office (loyalty fell too low)." % office_name(e[1])
     if n == "dojRoll":
@@ -275,7 +275,7 @@ def effect_lines(before, after):
     """Plain-words diff of an event option, from events.resolve on a copy."""
     out = []
     for label, a, b in (("cash", before.cash, after.cash), ("Influence", before.influence, after.influence),
-                        ("Heat", before.heat, after.heat)):
+                        ("Antitrust Risk", before.heat, after.heat)):
         if a != b:
             out.append("%s %s" % (label, signed(b - a)))
     la = sum(o.loyalty for o in before.offices)
@@ -358,7 +358,7 @@ def actions_entries(s):
         if seat_no == 3:
             extra = " + %d Influence" % cfg.seat3_influence
         if f.seats == 1:
-            extra += ", gains control, Heat +%d" % (cfg.seat2_heat_redivest if f.ever_divested
+            extra += ", gains control, Antitrust Risk +%d" % (cfg.seat2_heat_redivest if f.ever_divested
                                                     else cfg.seat2_heat)
         E.append(_entry(s, "Buy seat %d of %s for %s%s" % (seat_no, firm_name(i), money(price), extra),
                         ("buySeat", i)))
@@ -369,17 +369,17 @@ def actions_entries(s):
         E.append(_entry(s, "Reinforce %s (%s, +%d loyalty)" % (OFFICE_NAMES[o], money(cfg.reinforce_cost),
                                                                cfg.reinforce_gain), ("reinforce", o)))
     targets = [i for i, f in enumerate(s.firms) if f.seats < 2]
-    E.append(_entry(s, "Regulator: audit a rival firm (Heat +%d, its margin %s for %dq)" % (
+    E.append(_entry(s, "Regulator: audit a rival firm (Antitrust Risk +%d, its margin %s for %dq)" % (
         cfg.audit_heat, pct(cfg.audit_margin_bp), cfg.audit_timer), ("usePower", 0), "target",
         probe_act=("usePower", 0, targets[0] if targets else 0)))
     k = s.quash_uses + 1
     qa = quash_amount(k, cfg)
-    E.append(_entry(s, "Attorney General: quash probe (%s, Heat -%s)" % (
+    E.append(_entry(s, "Attorney General: quash probe (%s, Antitrust Risk -%s)" % (
         money(cfg.quash_cost), qa if qa is not None else "none left"), ("usePower", 1, None)))
-    E.append(_entry(s, "Senate Chair: emergency subsidy (+%s cash, Heat +%d)" % (
+    E.append(_entry(s, "Senate Chair: emergency subsidy (+%s cash, Antitrust Risk +%d)" % (
         money(cfg.subsidy_cash), cfg.subsidy_heat), ("usePower", 2, None)))
     u = sum(1 for x in s.pr_log if s.q - 4 <= x < s.q)
-    E.append(_entry(s, "PR spin (%s, Heat -%d)" % (money(cfg.pr_cost), pr_amount(u, cfg)), ("prSpin",)))
+    E.append(_entry(s, "PR spin (%s, Antitrust Risk -%d)" % (money(cfg.pr_cost), pr_amount(u, cfg)), ("prSpin",)))
     E.append(_entry(s, "END THE QUARTER: advance to settlement", ("advance",)))
     return E
 
@@ -412,7 +412,7 @@ def summarize_quarter(pre, post, evs):
     lines.append("Cash %s -> %s (%s), debt %s -> %s" % (money(pre.cash), money(post.cash),
                                                          signed(post.cash - pre.cash), money(pre.debt),
                                                          money(post.debt)))
-    lines.append("Heat %d -> %d" % (pre.heat, post.heat))
+    lines.append("Antitrust Risk %d -> %d" % (pre.heat, post.heat))
     for e in evs:
         if e[0] in ("sharesUpdated", "runOver", "heatUpdated"):
             continue
@@ -420,7 +420,7 @@ def summarize_quarter(pre, post, evs):
         if t and e[0] not in ("event", "eventDrawn"):
             lines.append(t)
     if post.indicted:
-        lines.append("You were INDICTED (Heat reached %d)." % post.cfg.indict_heat)
+        lines.append("You were INDICTED (Antitrust Risk reached %d)." % post.cfg.indict_heat)
     lines.append("Net-worth score S now %s" % money(position_score(post)))
     return lines
 
@@ -670,7 +670,7 @@ def append_log(path, record):
 def final_lines(s):
     return ["", "=" * 66, "RUN OVER: %s" % status_of(s).upper(),
             "Final score: %s" % money(s.score),
-            "Final position: cash %s, debt %s, Heat %d, quarters played %d" % (
+            "Final position: cash %s, debt %s, Antitrust Risk %d, quarters played %d" % (
                 money(s.cash), money(s.debt), s.heat, s.q)]
 
 

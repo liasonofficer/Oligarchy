@@ -57,7 +57,7 @@ public struct MenuSection: Equatable, Sendable, Identifiable {
 public struct EventOptionModel: Equatable, Sendable, Identifiable {
     public var id: String { choice }
     public let choice: String
-    public let title: String               // "Option A: cash -$2.00M; Heat +5"
+    public let title: String               // "Option A: cash -$2.00M; Antitrust Risk +5"
     public let effects: [String]           // plain-words effect lines (empty: "no direct effect")
     public let costText: String?           // "costs $2.00M and 5 Influence" for a priced option
     public let action: Action
@@ -90,7 +90,7 @@ public struct EventCardModel: Equatable, Sendable {
         var out: [String] = []
         if d.cash != 0 { out.append("cash \(Fmt.signedMoney(d.cash))") }
         if d.influence != 0 { out.append("Influence \(Fmt.signedInt(d.influence))") }
-        if d.heat != 0 { out.append("Heat \(Fmt.signedInt(d.heat))") }
+        if d.heat != 0 { out.append("Antitrust Risk \(Fmt.signedInt(d.heat))") }
         if d.loyaltyTotal != 0 { out.append("office loyalty \(Fmt.signedInt(d.loyaltyTotal)) in total") }
         if let g = d.growthBp { out.append("market growth this quarter \(Fmt.pct(g))") }
         if let l = d.ltvBp { out.append("borrowing limit LTV \(Fmt.pct(l)) this quarter") }
@@ -206,7 +206,7 @@ public struct ActionsMenuModel: Equatable, Sendable {
             }
             var extra = ""
             if o.influenceCost > 0 { extra += " + \(o.influenceCost) Influence" }
-            if let h = o.controlHeat { extra += ", gains control, Heat +\(h)" }
+            if let h = o.controlHeat { extra += ", gains control, Antitrust Risk +\(h)" }
             return MenuRow(id: "seat-\(o.firm)", title: "Buy seat \(no) of \(name) for \(Fmt.money(price))\(extra)",
                            action: .buySeat(firm: o.firm), availability: o.availability)
         }
@@ -225,22 +225,22 @@ public struct ActionsMenuModel: Equatable, Sendable {
         }
         let audit = MenuRow(
             id: "audit",
-            title: "Regulator: audit a rival firm (Heat +\(cfg.auditHeat), its margin \(Fmt.pct(cfg.auditMarginBp)) "
+            title: "Regulator: audit a rival firm (Antitrust Risk +\(cfg.auditHeat), its margin \(Fmt.pct(cfg.auditMarginBp)) "
                 + "for \(cfg.auditTimer)q)",
             action: nil, targets: targets, availability: m.audit.availability)
         let qa = quashAmount(s.quashUses + 1, cfg)
         let quash = MenuRow(
             id: "quash",
-            title: "Attorney General: quash probe (\(Fmt.money(cfg.quashCost)), Heat -\(qa.map(String.init) ?? "none left"))",
+            title: "Attorney General: quash probe (\(Fmt.money(cfg.quashCost)), Antitrust Risk -\(qa.map(String.init) ?? "none left"))",
             action: .usePower(office: officeAttorneyGeneral, target: nil), availability: m.quash.availability)
         let subsidy = MenuRow(
             id: "subsidy",
-            title: "Senate Chair: emergency subsidy (+\(Fmt.money(cfg.subsidyCash)) cash, Heat +\(cfg.subsidyHeat))",
+            title: "Senate Chair: emergency subsidy (+\(Fmt.money(cfg.subsidyCash)) cash, Antitrust Risk +\(cfg.subsidyHeat))",
             action: .usePower(office: officeSenate, target: nil), availability: m.subsidy.availability)
         var prior = 0
         for k in s.prLog where k >= s.q - 4 && k < s.q { prior += 1 }
         let pr = MenuRow(
-            id: "prSpin", title: "PR spin (\(Fmt.money(cfg.prCost)), Heat -\(prAmount(prior, cfg)))",
+            id: "prSpin", title: "PR spin (\(Fmt.money(cfg.prCost)), Antitrust Risk -\(prAmount(prior, cfg)))",
             action: .prSpin, availability: m.prSpin.availability)
         let adv = MenuRow(id: "advance", title: "END THE QUARTER: advance to settlement", action: .advance,
                           availability: m.advance)
@@ -249,7 +249,7 @@ public struct ActionsMenuModel: Equatable, Sendable {
             MenuSection(title: "Seats", rows: seats),
             MenuSection(title: "Offices", rows: captures + reinforce),
             MenuSection(title: "Powers", rows: [audit, quash, subsidy]),
-            MenuSection(title: "Heat", rows: [pr]),
+            MenuSection(title: "Antitrust Risk", rows: [pr]),
             MenuSection(title: "Done", rows: [adv]),
         ]
     }

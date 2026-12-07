@@ -17,14 +17,14 @@ cd "/Users/thaariq/Documents/gamefy app"
 "You run a holding company that buys seats on the boards of four firms, borrows against them, and lobbies for
 political offices. Each quarter you see an event card, then a finance phase, then you spend two action points.
 Your score is your net worth at the end: cash plus your share of firm value minus debt, with a penalty for
-Heat. Too much Heat brings DOJ probes that force you to sell seats, and 100 Heat means indictment and a lost run.
+Antitrust Risk. Too much Antitrust Risk brings DOJ probes that force you to sell seats, and 100 Antitrust Risk means indictment and a lost run.
 Type a menu number, or `help` for shortcuts. Greyed items are not allowed right now and say why, and a refused
 action costs you nothing. There is no right answer: say your thoughts aloud, and tell me when you are confused.
 Use a nickname, not your real name, and never type personal details in the free-text answer."
 
 ## What to record (on paper, not in the file)
 
-Where they hesitated or asked a question, any screen or term they misread, the quarter they first understood Heat,
+Where they hesitated or asked a question, any screen or term they misread, the quarter they first understood Antitrust Risk,
 and whether they used the hint. The program already logs the rest.
 
 ## Where results go

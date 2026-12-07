@@ -261,7 +261,7 @@ final class PlutocracyUITests: XCTestCase {
         let app = launch()
         tap(app, "start.newRun")
         XCTAssertTrue(exists(app, "event.title"))
-        let prefixes = ["Cash, ", "Debt, ", "Heat, ", "Influence, "]
+        let prefixes = ["Cash, ", "Debt, ", "Antitrust Risk, ", "Influence, "]
         for p in prefixes {
             let m = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", p)).firstMatch
             XCTAssertTrue(m.waitForExistence(timeout: 5), "no key number labelled \(p)")

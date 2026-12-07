@@ -12,6 +12,8 @@ Expected session length is 8-15 minutes for a first run and 5-8 for an experienc
 
 ## 2. Core loop and main mechanics
 
+On screen, "Heat" is shown as **Antitrust Risk**; the spec and code keep the name Heat.
+
 ### A quarter (spec §2, §6.10)
 
 | Phase | You | Notes |
