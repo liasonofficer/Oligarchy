@@ -62,13 +62,11 @@ struct OfficeRunView: View {
     }
 
     private var phaseHighlight: OfficeObject {
-        switch controller.screen {
-        case .event: return .newspaper
-        case .finance: return .computer
-        case .actions: return .folders
-        case .quarterSummary: return .calendar
-        default: return .whiteboard
+        if case .quarterSummary = controller.screen { return .calendar }
+        if let key = dashboard?.phaseKey {
+            return OfficeObject.highlighted(for: key)
         }
+        return .whiteboard
     }
 
     var body: some View {

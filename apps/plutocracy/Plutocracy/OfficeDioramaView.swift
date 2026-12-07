@@ -58,6 +58,15 @@ enum OfficeObject: String, CaseIterable, Identifiable, Sendable {
         case .calendar: return CGRect(x: 0.84, y: 0.33, width: 0.08, height: 0.14)
         }
     }
+
+    static func highlighted(for phaseKey: PhaseKey) -> OfficeObject {
+        switch phaseKey {
+        case .event: return .newspaper
+        case .finance: return .computer
+        case .actions: return .folders
+        case .rivals, .settlement, .riskAndDoj, .runOver: return .calendar
+        }
+    }
 }
 
 /// Controls how the office diorama pans inside its container.
@@ -432,10 +441,6 @@ private struct WhiteboardTelemetryOverlay: View {
     let model: DashboardModel
     let dioramaSize: CGFloat // layout
 
-    private var riskAlert: Bool {
-        model.indictHeat > 0 && model.heat * 2 >= model.indictHeat
-    }
-
     var body: some View {
         let boardWidth = 0.228 * dioramaSize // layout
         let boardHeight = 0.130 * dioramaSize // layout
@@ -454,7 +459,7 @@ private struct WhiteboardTelemetryOverlay: View {
                 Text("Risk \(model.heat)/\(model.indictHeat)")
                     .font(Theme.Typography.badge.monospacedDigit())
                     .fontWeight(.bold)
-                    .foregroundStyle(riskAlert ? Theme.Palette.whiteboardAlert : Theme.Palette.whiteboardInk)
+                    .foregroundStyle(Theme.Palette.whiteboardRiskColor(for: model.riskLevel))
                     .lineLimit(1)
                     .minimumScaleFactor(0.35) // visual
             }

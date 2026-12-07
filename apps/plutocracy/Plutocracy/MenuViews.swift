@@ -47,10 +47,7 @@ struct StatusStrip: View {
     @Binding var showDashboard: Bool
 
     private var riskColor: Color {
-        guard model.indictHeat > 0 else { return Theme.Palette.overlayText }
-        if model.heat * 4 >= model.indictHeat * 3 { return Theme.Palette.overlayHeatHigh }
-        if model.heat * 2 >= model.indictHeat { return Theme.Palette.overlayHeatMid }
-        return Theme.Palette.overlayText
+        Theme.Palette.overlayRiskColor(for: model.riskLevel)
     }
 
     var body: some View {

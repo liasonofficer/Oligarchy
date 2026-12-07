@@ -32,12 +32,7 @@ struct DashboardView: View {
 
     /// Highlights the most relevant object for the current phase.
     private var phaseObject: OfficeObject {
-        switch model.phase {
-        case "Event": return .newspaper
-        case "Finance": return .computer
-        case "Actions": return .folders
-        default: return .calendar
-        }
+        OfficeObject.highlighted(for: model.phaseKey)
     }
 
     var body: some View {
@@ -264,10 +259,7 @@ struct DashboardView: View {
     // MARK: Antitrust Risk
 
     private var riskAccent: Color {
-        guard model.indictHeat > 0 else { return Theme.Palette.heatLow }
-        if model.heat * 4 >= model.indictHeat * 3 { return Theme.Palette.heatHigh }
-        if model.heat * 2 >= model.indictHeat { return Theme.Palette.heatMid }
-        return Theme.Palette.heatLow
+        Theme.Palette.riskColor(for: model.riskLevel)
     }
 
     private var riskSection: some View {
@@ -281,7 +273,7 @@ struct DashboardView: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-                    HeatGauge(heat: model.heat, limit: model.indictHeat)
+                    HeatGauge(heat: model.heat, limit: model.indictHeat, riskLevel: model.riskLevel)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(model.labels.heat)
 
@@ -293,7 +285,11 @@ struct DashboardView: View {
 
                     Text(model.dojLine)
                         .font(Theme.Typography.subheadline)
-                        .foregroundStyle(model.dojBp > 0 ? Theme.Palette.negative : Theme.Palette.textSecondary)
+                        .foregroundStyle(
+                            (model.riskLevel == .investigation || model.riskLevel == .indicted)
+                                ? riskAccent
+                                : Theme.Palette.textSecondary
+                        )
                         .monospacedDigit()
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel(model.labels.doj)
@@ -516,10 +512,11 @@ private struct FirmStancesSheet: View {
     }
 }
 
-/// Integer-only gauge: 20 segments, filled = heat * 20 / limit (rounded up while heat > 0), coloured by band.
+/// Integer-only gauge: 20 segments, filled = heat * 20 / limit (rounded up while heat > 0), coloured from `RiskLevel`.
 struct HeatGauge: View {
     let heat: Int
     let limit: Int
+    let riskLevel: RiskLevel
     private let segments = 20
 
     private var filled: Int {
@@ -528,10 +525,7 @@ struct HeatGauge: View {
     }
 
     private var tint: Color {
-        guard limit > 0 else { return Theme.Palette.heatLow }
-        if heat * 4 >= limit * 3 { return Theme.Palette.heatHigh }
-        if heat * 2 >= limit { return Theme.Palette.heatMid }
-        return Theme.Palette.heatLow
+        Theme.Palette.riskColor(for: riskLevel)
     }
 
     var body: some View {

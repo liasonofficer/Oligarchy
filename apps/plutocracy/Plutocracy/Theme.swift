@@ -2,6 +2,7 @@
 // Palette tokens match the 32-colour isometric office style reference (deep navy, walnut brown, brass, cream,
 // muted teal, warning red) and adapt cleanly between light and dark mode via Assets.xcassets.
 // Fonts use Dynamic Type text styles exclusively (never fixed point sizes).
+import PlutocracyCore
 import SwiftUI
 
 enum Theme {
@@ -43,6 +44,29 @@ enum Theme {
         static let heatLow = Color("ThemeHeatLow")
         static let heatMid = Color("ThemeHeatMid")
         static let heatHigh = Color("ThemeHeatHigh")
+
+        static func riskColor(for level: RiskLevel) -> Color {
+            switch level {
+            case .calm: return heatLow
+            case .watched: return heatMid
+            case .investigation, .indicted: return heatHigh
+            }
+        }
+
+        static func overlayRiskColor(for level: RiskLevel) -> Color {
+            switch level {
+            case .calm: return overlayText
+            case .watched: return overlayHeatMid
+            case .investigation, .indicted: return overlayHeatHigh
+            }
+        }
+
+        static func whiteboardRiskColor(for level: RiskLevel) -> Color {
+            switch level {
+            case .calm: return whiteboardInk
+            case .watched, .investigation, .indicted: return whiteboardAlert
+            }
+        }
     }
 
     // MARK: Fonts (Dynamic Type text styles, scaling up to AX5)
