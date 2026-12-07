@@ -45,10 +45,42 @@ public struct VoiceOverLabels: Equatable, Sendable {
     public let score: String
 }
 
+/// Which step of the quarter the run is in. Views switch on this, never on the display wording in `phase`.
+public enum PhaseKey: Equatable, Sendable, CaseIterable {
+    case event, finance, actions, rivals, settlement, riskAndDoj, runOver
+
+    init(_ p: Phase) {
+        switch p {
+        case .event: self = .event
+        case .finance: self = .finance
+        case .actions: self = .actions
+        case .aiRivals: self = .rivals
+        case .settlement: self = .settlement
+        case .heatDoj: self = .riskAndDoj
+        case .runOver: self = .runOver
+        }
+    }
+}
+
+/// How serious the current Antitrust Risk is, taken from the rules (spec v2 section 6.8).
+public enum RiskLevel: Equatable, Sendable, CaseIterable {
+    case calm            // no effects
+    case watched         // seats and interest are dearer
+    case investigation   // a DOJ probe can happen
+    case indicted        // at the indictment limit
+
+    static func of(heat: Int, agHeld: Bool, cfg: Config) -> RiskLevel {
+        if heat >= cfg.indictHeat { return .indicted }
+        if dojP(heat, agHeld, cfg) > 0 { return .investigation }
+        return heat >= cfg.seatHotHeat ? .watched : .calm
+    }
+}
+
 public struct DashboardModel: Equatable, Sendable {
     public let quarter: Int
     public let quarters: Int
     public let phase: String
+    public let phaseKey: PhaseKey
     public let score: Int              // S, position score so far
     public let cash: Int
     public let debt: Int
@@ -56,6 +88,7 @@ public struct DashboardModel: Equatable, Sendable {
     public let influence: Int
     public let heat: Int
     public let indictHeat: Int
+    public let riskLevel: RiskLevel
     public let indictLine: String      // "Antitrust Risk 5 (indicted at 100)"
     public let dojBp: Int              // chance at the CURRENT Antitrust Risk
     public let dojLine: String         // "DOJ probe chance at this Antitrust Risk: 23.93%"
@@ -86,6 +119,7 @@ public struct DashboardModel: Equatable, Sendable {
         quarter = q
         quarters = cfg.quarters
         phase = Names.phase(s.phase)
+        phaseKey = PhaseKey(s.phase)
         score = S
         cash = s.cash
         debt = s.debt
@@ -93,6 +127,7 @@ public struct DashboardModel: Equatable, Sendable {
         influence = s.influence
         heat = s.heat
         indictHeat = cfg.indictHeat
+        riskLevel = RiskLevel.of(heat: s.heat, agHeld: held, cfg: cfg)
         indictLine = "Antitrust Risk \(s.heat) (indicted at \(cfg.indictHeat))"
         dojBp = p
         dojLine = "DOJ probe chance at this Antitrust Risk: \(Fmt.pct(p))"

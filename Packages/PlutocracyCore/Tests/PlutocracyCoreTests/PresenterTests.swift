@@ -256,6 +256,8 @@ final class PresenterTests: XCTestCase {
         XCTAssertEqual(d.quarter, 1)
         XCTAssertEqual(d.quarters, 12)
         XCTAssertEqual(d.phase, "Event")
+        XCTAssertEqual(d.phaseKey, .event)
+        XCTAssertEqual(d.riskLevel, .calm)
         XCTAssertEqual(d.cashText, "$20.00M")
         XCTAssertEqual(d.debtText, "$0.00M")
         XCTAssertEqual(d.influence, 10)
@@ -290,8 +292,29 @@ final class PresenterTests: XCTestCase {
             if !d.activeEffects.isEmpty { sawEffect = true }
             XCTAssertEqual(d.score, positionScore(s))
             XCTAssertEqual(d.dMax, MVEEngine.dMax(s))
+            XCTAssertEqual(d.phaseKey, PhaseKey(s.phase))
+            XCTAssertEqual(d.riskLevel == .investigation, d.dojBp > 0 && d.heat < d.indictHeat)
         }
         XCTAssertTrue(sawHeld && sawTimers && sawEffect)
+    }
+
+    func testRiskLevelBoundaries() {
+        let cfg = Config.default
+        let withoutAG: [(Int, RiskLevel)] = [
+            (0, .calm), (49, .calm), (50, .watched), (60, .watched), (61, .investigation),
+            (99, .investigation), (100, .indicted), (140, .indicted),
+        ]
+        for (h, want) in withoutAG { XCTAssertEqual(RiskLevel.of(heat: h, agHeld: false, cfg: cfg), want, "heat \(h)") }
+        // The Attorney General moves the probe start from 61 to 71.
+        let withAG: [(Int, RiskLevel)] = [
+            (49, .calm), (50, .watched), (61, .watched), (70, .watched), (71, .investigation), (100, .indicted),
+        ]
+        for (h, want) in withAG { XCTAssertEqual(RiskLevel.of(heat: h, agHeld: true, cfg: cfg), want, "AG heat \(h)") }
+    }
+
+    func testPhaseKeyCoversEveryEnginePhase() {
+        let phases: [Phase] = [.event, .finance, .actions, .aiRivals, .settlement, .heatDoj, .runOver]
+        XCTAssertEqual(phases.map { PhaseKey($0) }, PhaseKey.allCases)
     }
 
     // MARK: VoiceOver

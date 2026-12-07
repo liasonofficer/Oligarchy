@@ -43,7 +43,9 @@ All are `Equatable, Sendable`. Money fields are Int in $1k units; `*Text` fields
 
 | Type (file) | Fields |
 |---|---|
-| `DashboardModel` (PresentersDashboard) | quarter, quarters, phase, score, cash, debt, dMax, influence, heat, indictHeat, indictLine, dojBp, dojLine, dojNote, agShiftNote?, ap, apMax, financeActions, financeCap, activeEffects[String], firms[FirmRowModel], offices[OfficeRowModel], labels: VoiceOverLabels; computed cashText, debtText, dMaxText, scoreText, apLine. Init: `DashboardModel(GameState)` |
+| `DashboardModel` (PresentersDashboard) | quarter, quarters, phase, phaseKey: PhaseKey, score, cash, debt, dMax, influence, heat, indictHeat, riskLevel: RiskLevel, indictLine, dojBp, dojLine, dojNote, agShiftNote?, ap, apMax, financeActions, financeCap, activeEffects[String], firms[FirmRowModel], offices[OfficeRowModel], labels: VoiceOverLabels; computed cashText, debtText, dMaxText, scoreText, apLine. Init: `DashboardModel(GameState)` |
+| `PhaseKey` | enum: event, finance, actions, rivals, settlement, riskAndDoj, runOver. Switch on this; `phase` is display text only |
+| `RiskLevel` | enum: calm (no effects), watched (seats and interest dearer), investigation (a DOJ probe can happen), indicted. Colour the risk number and gauge from this; do not compute thresholds in views |
 | `FirmRowModel` | index, name, shareBp, share, seats, seatsText, value, valueText, stance, status, timers[String], timersText (Identifiable by index) |
 | `OfficeRowModel` | index, name, held, loyalty, retainerOn, retainerCost, retainerText, usesText, usedThisQuarter, tenure, cooldown, captureCost, detail (Identifiable by index) |
 | `VoiceOverLabels` | cash, debt, dMax, influence, heat, doj, score (spoken strings) |
