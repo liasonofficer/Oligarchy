@@ -46,21 +46,51 @@ struct StatusStrip: View {
     let model: DashboardModel
     @Binding var showDashboard: Bool
 
+    private var riskColor: Color {
+        guard model.indictHeat > 0 else { return Theme.Palette.overlayText }
+        if model.heat * 4 >= model.indictHeat * 3 { return Theme.Palette.heatHigh }
+        if model.heat * 2 >= model.indictHeat { return Theme.Palette.heatMid }
+        return Theme.Palette.overlayText
+    }
+
     var body: some View {
         Button { showDashboard = true } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Q\(model.quarter)/\(model.quarters) \(model.phase)").font(.caption).foregroundStyle(.secondary)
-                StripGrid {
-                    Text("Cash \(model.cashText)").accessibilityLabel(model.labels.cash)
-                    Text("Debt \(model.debtText)").accessibilityLabel(model.labels.debt)
-                    Text("Risk \(model.heat)").accessibilityLabel(model.labels.heat)
-                    Text("Inf \(model.influence)").accessibilityLabel(model.labels.influence)
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                HStack(spacing: Theme.Spacing.m) {
+                    Text("Q\(model.quarter)/\(model.quarters) \(model.phase)")
+                        .font(Theme.Typography.badge)
+                        .foregroundStyle(Theme.Palette.brass)
+                    Spacer()
+                    Image(systemName: "chevron.down")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.brass)
+                        .accessibilityHidden(true)
                 }
-                .font(.footnote.monospacedDigit())
+                StripGrid {
+                    Text("Cash \(model.cashText)")
+                        .foregroundStyle(Theme.Palette.overlayText)
+                        .accessibilityLabel(model.labels.cash)
+                    Text("Debt \(model.debtText)")
+                        .foregroundStyle(model.debt > 0 ? Theme.Palette.heatMid : Theme.Palette.overlaySubtext)
+                        .accessibilityLabel(model.labels.debt)
+                    Text("Risk \(model.heat)")
+                        .foregroundStyle(riskColor)
+                        .accessibilityLabel(model.labels.heat)
+                    Text("Inf \(model.influence)")
+                        .foregroundStyle(Theme.Palette.brass)
+                        .accessibilityLabel(model.labels.influence)
+                }
+                .font(Theme.Typography.numberSmall)
             }
-            .padding(.horizontal).padding(.vertical, 8)
+            .padding(.horizontal, Theme.Spacing.l)
+            .padding(.vertical, Theme.Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemBackground))
+            .background(Theme.Palette.dioramaCanvas)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(Theme.Palette.borderBrass.opacity(Theme.Opacity.brassHairline))
+                    .frame(height: Theme.Stroke.hairline)
+            }
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("status.strip")

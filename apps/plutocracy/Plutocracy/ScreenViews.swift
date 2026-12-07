@@ -28,19 +28,28 @@ struct KeyValueRow: View {
     let value: String
     let label: String
     var id: String?
+    var valueColor: Color = Theme.Palette.textSecondary
 
     var body: some View {
         Group {
             if size.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Text(title)
-                    Text(value).foregroundStyle(.secondary).monospacedDigit()
+                        .font(Theme.Typography.body)
+                        .foregroundStyle(Theme.Palette.textPrimary)
+                    Text(value)
+                        .font(Theme.Typography.number)
+                        .foregroundStyle(valueColor)
                 }
             } else {
-                HStack {
+                HStack(spacing: Theme.Spacing.m) {
                     Text(title)
+                        .font(Theme.Typography.body)
+                        .foregroundStyle(Theme.Palette.textPrimary)
                     Spacer()
-                    Text(value).foregroundStyle(.secondary).monospacedDigit()
+                    Text(value)
+                        .font(Theme.Typography.number)
+                        .foregroundStyle(valueColor)
                 }
             }
         }
