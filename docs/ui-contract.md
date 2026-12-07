@@ -182,4 +182,9 @@ Template:
 
 List:
 
-(none)
+### CR-1: UI tests for office-first run screen (`OfficeRunView`)
+- Screen / view: `OfficeRunView` (main screen for `.event`, `.finance`, `.actions`, `.quarterSummary`).
+- Need (what the view must show or do): All 38 contract accessibility identifiers in §3 are preserved. In Office mode (default at non-AX sizes), `row.borrow`/`row.repay` live inside `office.bank`, stances (`row.stance-*`) inside `office.object.computer`, seats (`row.seat-*`) inside `office.object.folders`, retainers and political actions (`row.retainer-*`, `row.lobby`, `row.capture-*`, `row.reinforce-*`, `row.audit`, `row.quash`, `row.subsidy`, `row.prSpin`) inside `office.object.phone`, event options (`event.option.A/B`) inside `office.object.newspaper`, and phase completion / settlement summary (`row.endFinance`, `row.advance`, `summary.*`) inside `office.object.calendar`. Switching to Plain list via `office.mode.plainList` shows the flat list directly.
+- Why a view cannot do it (math, formatting, state, reason text): The UI test suite (`PlutocracyUITests.swift`) is maintained outside the UI scope and currently taps `row.borrow`, `row.endFinance`, and `row.lobby` straight after `start.newRun` without opening the corresponding office object / `Bank` button or tapping `office.mode.plainList`.
+- Proposed shape (type and field names, optional): Update `PlutocracyUITests` (`testPlayOneQuarter`, `testAmountFieldEdgeCases`, `testKeyNumbersReachableByLabel`, `testCaptureScreens`) to either open the office objects (`office.bank` -> `row.borrow`, `office.object.calendar` -> `row.endFinance`/`row.advance`, `office.object.phone` -> `row.lobby`, `office.object.newspaper` -> `event.option.A`/`B`) or tap `office.mode.plainList` at the start of plain-list flows.
+- Status: open

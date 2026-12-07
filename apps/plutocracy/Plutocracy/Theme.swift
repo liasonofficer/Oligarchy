@@ -32,6 +32,13 @@ enum Theme {
         static let overlaySurface = Color("ThemeOverlaySurface")
         static let overlayText = Color("ThemeOverlayText")
         static let overlaySubtext = Color("ThemeOverlaySubtext")
+        static let overlayBrass = Color("ThemeOverlayBrass")
+        static let overlayHeatLow = Color("ThemeOverlayHeatLow")
+        static let overlayHeatMid = Color("ThemeOverlayHeatMid")
+        static let overlayHeatHigh = Color("ThemeOverlayHeatHigh")
+        /// Ink tokens drawn directly over the cream pixel-art whiteboard.
+        static let whiteboardInk = Color("ThemeWhiteboardInk")
+        static let whiteboardAlert = Color("ThemeWhiteboardAlert")
         /// Antitrust Risk gauge ramp: calm (teal), watched (amber), investigation/indicted (red).
         static let heatLow = Color("ThemeHeatLow")
         static let heatMid = Color("ThemeHeatMid")
@@ -84,10 +91,14 @@ enum Theme {
         static let gaugeHeight: CGFloat = 14 // layout
         static let seatPip: CGFloat = 9 // layout
         static let minTouchHeight: CGFloat = 46 // layout
-        static let dioramaDashboardPortrait: CGFloat = 310 // layout
-        static let dioramaDashboardLandscape: CGFloat = 250 // layout
+        static let dioramaDashboardPortrait: CGFloat = 250 // layout
+        static let dioramaDashboardLandscape: CGFloat = 155 // layout
+        static let dioramaRunPortrait: CGFloat = 330 // layout
+        static let dioramaRunLandscape: CGFloat = 220 // layout
         static let dioramaCompact: CGFloat = 170 // layout
         static let panHintPadding: CGFloat = 10 // layout
+        /// Exact 2:1 isometric slope (+0.50 vertical per +1.0 horizontal) on the right office wall.
+        static let whiteboardShear: CGFloat = 0.50 // visual
     }
 
     enum Opacity {

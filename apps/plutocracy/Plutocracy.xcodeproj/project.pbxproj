@@ -18,6 +18,7 @@
 		51C1A7220CEE6F5905472859 /* PlutocracyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F197CB1985B47A8DBD9F81E7 /* PlutocracyApp.swift */; };
 		6672F351C90E2E505AF8109B /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEFB986EEB096A946A0A3550 /* RootView.swift */; };
 		7AA04E25B06E5A750030AD70 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63BA70706847FB828E2B2F4F /* DashboardView.swift */; };
+		88CB25A3DF0CB1C2882FD8F4 /* OfficeRunView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5968BF90CC6D99BD83A499 /* OfficeRunView.swift */; };
 		A79BFC68FE71226D154BD9C4 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2810ABD347BC9102EA33473A /* AppEnvironment.swift */; };
 /* End PBXBuildFile section */
 
@@ -35,6 +36,7 @@
 		2810ABD347BC9102EA33473A /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		2DA195264C599329C258ACF6 /* OfficeDioramaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfficeDioramaView.swift; sourceTree = "<group>"; };
 		34E724AC568C9E156110D2E6 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		4C5968BF90CC6D99BD83A499 /* OfficeRunView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfficeRunView.swift; sourceTree = "<group>"; };
 		63BA70706847FB828E2B2F4F /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		710C1D72C25863B2BC7294FB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		82DD72FB9846A6DF17E8672B /* PlutocracyCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PlutocracyCore; path = ../../Packages/PlutocracyCore; sourceTree = SOURCE_ROOT; };
@@ -95,6 +97,7 @@
 				AB0F4B4B8C6892B5C56BB7A8 /* Info.plist */,
 				B0C8A0514BD5E38EB2589940 /* MenuViews.swift */,
 				2DA195264C599329C258ACF6 /* OfficeDioramaView.swift */,
+				4C5968BF90CC6D99BD83A499 /* OfficeRunView.swift */,
 				F197CB1985B47A8DBD9F81E7 /* PlutocracyApp.swift */,
 				BEFB986EEB096A946A0A3550 /* RootView.swift */,
 				E2BDB7A3B37F800F80C9C5B6 /* ScreenViews.swift */,
@@ -218,6 +221,7 @@
 				7AA04E25B06E5A750030AD70 /* DashboardView.swift in Sources */,
 				1EA4BB5145530CEA4A990AE9 /* MenuViews.swift in Sources */,
 				21AC46D29BA1DC583592CBC1 /* OfficeDioramaView.swift in Sources */,
+				88CB25A3DF0CB1C2882FD8F4 /* OfficeRunView.swift in Sources */,
 				51C1A7220CEE6F5905472859 /* PlutocracyApp.swift in Sources */,
 				6672F351C90E2E505AF8109B /* RootView.swift in Sources */,
 				0005FB4E80C15C2221D5B6BF /* ScreenViews.swift in Sources */,

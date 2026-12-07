@@ -29,7 +29,9 @@ struct StartView: View {
                     }
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .sheet(isPresented: $showHowTo) { HowToPlayView() }
             .sheet(item: $activeBriefing) { obj in OfficeObjectBriefingSheet(object: obj) }
             .onAppear(perform: refresh)
@@ -53,6 +55,7 @@ struct StartView: View {
                 activeBriefing = obj
             }
             .ignoresSafeArea(edges: .horizontal)
+            .accessibilitySortPriority(1)
 
             LinearGradient(
                 stops: [
@@ -80,6 +83,7 @@ struct StartView: View {
                         .fill(Theme.Palette.borderBrass.opacity(Theme.Opacity.brassHairline))
                         .frame(height: Theme.Stroke.hairline)
                 }
+                .accessibilitySortPriority(10)
         }
     }
 
@@ -104,6 +108,7 @@ struct StartView: View {
                     .fill(Theme.Palette.borderBrass.opacity(Theme.Opacity.brassHairline))
                     .frame(width: Theme.Stroke.hairline)
             }
+            .accessibilitySortPriority(1)
 
             ScrollView {
                 commandDock
@@ -111,6 +116,7 @@ struct StartView: View {
             }
             .frame(width: 310) // layout
             .background(Theme.Palette.dioramaCanvas)
+            .accessibilitySortPriority(10)
         }
         .background(Theme.Palette.dioramaCanvas.ignoresSafeArea())
     }
@@ -120,6 +126,9 @@ struct StartView: View {
     private var accessibleLayout: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+                commandDock
+                    .accessibilitySortPriority(10)
+
                 OfficeDioramaView(showHints: false, interactive: false)
                     .frame(height: Theme.Metrics.dioramaCompact)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.medium))
@@ -128,8 +137,6 @@ struct StartView: View {
                             .stroke(Theme.Palette.borderBrass, lineWidth: Theme.Stroke.hairline)
                     )
                     .accessibilityHidden(true)
-
-                commandDock
             }
             .padding(Theme.Spacing.l)
         }
@@ -145,10 +152,13 @@ struct StartView: View {
                     .font(Theme.Typography.display)
                     .foregroundStyle(Theme.Palette.overlayText)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilitySortPriority(100)
                 Text("Hold and drag the office to explore. Tap any object to inspect it.")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(Theme.Palette.overlaySubtext)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilitySortPriority(75)
             }
 
             if let code = info.restoreFailureCode {
@@ -162,6 +172,7 @@ struct StartView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("start.resume")
+                    .accessibilitySortPriority(95)
                 }
 
                 Button { controller.newRun() } label: {
@@ -169,6 +180,7 @@ struct StartView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("start.newRun")
+                .accessibilitySortPriority(90)
             }
 
             VStack(spacing: 0) {
@@ -190,7 +202,7 @@ struct StartView: View {
 
                         Image(systemName: "chevron.right")
                             .font(Theme.Typography.caption)
-                            .foregroundStyle(Theme.Palette.brass)
+                            .foregroundStyle(Theme.Palette.overlayBrass)
                             .accessibilityHidden(true)
                     }
                     .padding(.horizontal, Theme.Spacing.l)
@@ -200,6 +212,7 @@ struct StartView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("start.history")
+                .accessibilitySortPriority(60)
 
                 Divider()
                     .overlay(Theme.Palette.borderBrass.opacity(Theme.Opacity.brassHairline))
@@ -214,7 +227,7 @@ struct StartView: View {
 
                         Image(systemName: "chevron.right")
                             .font(Theme.Typography.caption)
-                            .foregroundStyle(Theme.Palette.brass)
+                            .foregroundStyle(Theme.Palette.overlayBrass)
                             .accessibilityHidden(true)
                     }
                     .padding(.horizontal, Theme.Spacing.l)
@@ -224,6 +237,7 @@ struct StartView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("start.howTo")
+                .accessibilitySortPriority(50)
             }
             .background(
                 Theme.Palette.overlaySurface,
@@ -239,7 +253,7 @@ struct StartView: View {
     private func restoreNotice(code: String) -> some View {
         HStack(alignment: .top, spacing: Theme.Spacing.m) {
             Rectangle()
-                .fill(Theme.Palette.warning)
+                .fill(Theme.Palette.overlayHeatMid)
                 .frame(width: Theme.Stroke.accentBar)
                 .accessibilityHidden(true)
             Label("Your saved run could not be restored (\(code)).", systemImage: "exclamationmark.triangle")
@@ -255,7 +269,7 @@ struct StartView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: Theme.Radius.medium)
-                .stroke(Theme.Palette.warning, lineWidth: Theme.Stroke.hairline)
+                .stroke(Theme.Palette.overlayHeatMid, lineWidth: Theme.Stroke.hairline)
         )
     }
 
@@ -269,7 +283,7 @@ struct StartView: View {
             .padding(.horizontal, Theme.Spacing.l)
             .padding(.vertical, Theme.Spacing.ml)
             .background(
-                primary ? Theme.Palette.brass : Theme.Palette.overlaySurface,
+                primary ? Theme.Palette.overlayBrass : Theme.Palette.overlaySurface,
                 in: RoundedRectangle(cornerRadius: Theme.Radius.small)
             )
             .overlay(

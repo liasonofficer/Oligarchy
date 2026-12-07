@@ -11,12 +11,14 @@ private enum DashboardAnchor: Hashable {
     case quarter
     case balanceSheet
     case risk
+    case activeEffects
     case firms
     case offices
 }
 
 struct DashboardView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     let model: DashboardModel
 
     @State private var displayMode: DashboardDisplayMode = .office
@@ -66,9 +68,8 @@ struct DashboardView: View {
                     riskSection
                         .id(DashboardAnchor.risk)
 
-                    if !model.activeEffects.isEmpty {
-                        activeEffectsSection
-                    }
+                    activeEffectsSection
+                        .id(DashboardAnchor.activeEffects)
 
                     firmsSection
                         .id(DashboardAnchor.firms)
@@ -88,25 +89,24 @@ struct DashboardView: View {
     // MARK: Interactive isometric office + object bar
 
     private func officeDioramaCard(onSelect: @escaping (OfficeObject) -> Void) -> some View {
-        VStack(spacing: 0) {
-            GeometryReader { geo in
-                let isWide = geo.size.width > 520
-                OfficeDioramaView(
-                    selected: selectedObject,
-                    highlighted: phaseObject,
-                    focusObject: selectedObject,
-                    focusRequestID: focusRequestID,
-                    showHints: true,
-                    interactive: true,
-                    onSelect: onSelect
-                )
-                .frame(
-                    height: isWide
-                        ? Theme.Metrics.dioramaDashboardLandscape
-                        : Theme.Metrics.dioramaDashboardPortrait
-                )
-            }
-            .frame(height: Theme.Metrics.dioramaDashboardPortrait)
+        let dioramaHeight = verticalSizeClass == .compact
+            ? Theme.Metrics.dioramaDashboardLandscape
+            : Theme.Metrics.dioramaDashboardPortrait
+
+        return VStack(spacing: 0) {
+            OfficeDioramaView(
+                selected: selectedObject,
+                highlighted: phaseObject,
+                focusObject: selectedObject,
+                focusRequestID: focusRequestID,
+                showHints: false,
+                interactive: true,
+                panMode: .horizontalScroll,
+                hideHotspotsFromAccessibility: true,
+                dashboard: model,
+                onSelect: onSelect
+            )
+            .frame(height: dioramaHeight)
 
             Rectangle()
                 .fill(Theme.Palette.borderBrass.opacity(Theme.Opacity.brassHairline))
@@ -166,7 +166,9 @@ struct DashboardView: View {
             withAnimation { proxy.scrollTo(DashboardAnchor.firms, anchor: .top) }
         case .phone:
             withAnimation { proxy.scrollTo(DashboardAnchor.offices, anchor: .top) }
-        case .newspaper, .calendar:
+        case .newspaper:
+            withAnimation { proxy.scrollTo(DashboardAnchor.activeEffects, anchor: .top) }
+        case .calendar:
             withAnimation { proxy.scrollTo(DashboardAnchor.quarter, anchor: .top) }
         }
     }
@@ -317,16 +319,23 @@ struct DashboardView: View {
             sectionHeading("Active effects")
 
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-                ForEach(model.activeEffects, id: \.self) { effect in
-                    HStack(alignment: .top, spacing: Theme.Spacing.m) {
-                        Rectangle()
-                            .fill(Theme.Palette.warning)
-                            .frame(width: Theme.Stroke.accentBar)
-                            .accessibilityHidden(true)
-                        Text(effect)
-                            .font(Theme.Typography.subheadline)
-                            .foregroundStyle(Theme.Palette.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
+                if model.activeEffects.isEmpty {
+                    Text("No active macro or regulatory effects this quarter.")
+                        .font(Theme.Typography.subheadline)
+                        .foregroundStyle(Theme.Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    ForEach(model.activeEffects, id: \.self) { effect in
+                        HStack(alignment: .top, spacing: Theme.Spacing.m) {
+                            Rectangle()
+                                .fill(Theme.Palette.warning)
+                                .frame(width: Theme.Stroke.accentBar)
+                                .accessibilityHidden(true)
+                            Text(effect)
+                                .font(Theme.Typography.subheadline)
+                                .foregroundStyle(Theme.Palette.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
             }

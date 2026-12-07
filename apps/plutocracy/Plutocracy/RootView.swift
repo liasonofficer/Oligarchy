@@ -10,30 +10,8 @@ struct RootView: View {
         switch controller.screen {
         case .start(let info):
             StartView(controller: controller, history: history, info: info)
-        case .event:
-            RunScaffold(controller: controller) {
-                if let m = controller.legal.flatMap(EventCardModel.init) {
-                    EventView(controller: controller, model: m)
-                }
-            }
-        case .finance:
-            RunScaffold(controller: controller) {
-                if let l = controller.legal, let s = controller.snapshot, let m = FinanceMenuModel(l, state: s) {
-                    FinanceView(controller: controller, model: m)
-                }
-            }
-        case .actions:
-            RunScaffold(controller: controller) {
-                if let l = controller.legal, let s = controller.snapshot, let m = ActionsMenuModel(l, state: s) {
-                    ActionsView(controller: controller, model: m)
-                }
-            }
-        case .quarterSummary:
-            RunScaffold(controller: controller) {
-                if let r = controller.summary {
-                    SummaryView(controller: controller, model: QuarterSummaryModel(r))
-                }
-            }
+        case .event, .finance, .actions, .quarterSummary:
+            RunScaffold(controller: controller)
         case .runOver:
             if let s = controller.snapshot {
                 RunOverView(controller: controller, model: RunOverModel(s))
@@ -46,27 +24,56 @@ struct RootView: View {
     }
 }
 
-/// Status strip on top (tap for the full dashboard sheet), the phase view below.
-struct RunScaffold<Content: View>: View {
+/// Status strip on top (tap for the full dashboard sheet), with the interactive office below.
+struct RunScaffold: View {
     let controller: GameController
-    @ViewBuilder var content: () -> Content
     @State private var showDashboard = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            if let s = controller.snapshot {
-                StatusStrip(model: DashboardModel(s), showDashboard: $showDashboard)
-            }
-            content()
-        }
-        .sheet(isPresented: $showDashboard) {
-            NavigationStack {
+        NavigationStack {
+            VStack(spacing: 0) {
                 if let s = controller.snapshot {
-                    DashboardView(model: DashboardModel(s))
-                        .navigationTitle("Dashboard")
-                        .navigationBarTitleDisplayMode(.inline)
-                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showDashboard = false } } }
+                    StatusStrip(model: DashboardModel(s), showDashboard: $showDashboard)
                 }
+                OfficeRunView(controller: controller, showDashboard: $showDashboard)
+            }
+            .background(Theme.Palette.dioramaCanvas.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Theme.Palette.dioramaCanvas, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbar {
+                if let s = controller.snapshot {
+                    let dash = DashboardModel(s)
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { showDashboard = true } label: {
+                            Text("Q\(dash.quarter)/\(dash.quarters) \(dash.phase)")
+                                .font(Theme.Typography.badge)
+                                .foregroundStyle(Theme.Palette.overlayBrass)
+                        }
+                        .accessibilityHint("Opens the full dashboard")
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { showDashboard = true } label: {
+                            Label("Dashboard", systemImage: "chevron.down")
+                                .labelStyle(.titleAndIcon)
+                                .font(Theme.Typography.badge)
+                                .foregroundStyle(Theme.Palette.overlayBrass)
+                        }
+                        .accessibilityHint("Opens the full dashboard")
+                    }
+                }
+            }
+            .sheet(isPresented: $showDashboard) {
+                NavigationStack {
+                    if let s = controller.snapshot {
+                        DashboardView(model: DashboardModel(s))
+                            .navigationTitle("Dashboard")
+                            .navigationBarTitleDisplayMode(.inline)
+                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showDashboard = false } } }
+                    }
+                }
+                .presentationBackground(Theme.Palette.background)
             }
         }
     }
