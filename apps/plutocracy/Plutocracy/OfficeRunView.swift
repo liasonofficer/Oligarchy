@@ -1,10 +1,47 @@
 import PlutocracyCore
 import SwiftUI
 
-private enum RunDisplayMode: String, CaseIterable, Identifiable {
+enum RunDisplayMode: String, CaseIterable, Identifiable {
     case office = "Office"
     case plainList = "Plain list"
     var id: String { rawValue }
+}
+
+/// Top-bar mode switcher shared between `RunScaffold` and `OfficeRunView`.
+struct OfficeModeToggle: View {
+    @Binding var mode: RunDisplayMode
+
+    var body: some View {
+        HStack(spacing: 0) {
+            modeToggleButton("Office", selected: mode == .office, id: "office.mode.office") {
+                mode = .office
+            }
+            modeToggleButton("Plain list", selected: mode == .plainList, id: "office.mode.plainList") {
+                mode = .plainList
+            }
+        }
+        .background(Theme.Palette.overlaySurface, in: RoundedRectangle(cornerRadius: Theme.Radius.small))
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.Radius.small)
+                .stroke(Theme.Palette.borderBrass.opacity(Theme.Opacity.brassHairline), lineWidth: Theme.Stroke.hairline)
+        )
+    }
+
+    private func modeToggleButton(_ title: String, selected: Bool, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(Theme.Typography.badge)
+                .foregroundStyle(selected ? Theme.Palette.dioramaCanvas : Theme.Palette.overlayText)
+                .padding(.horizontal, Theme.Spacing.m)
+                .padding(.vertical, Theme.Spacing.s)
+                .background(
+                    selected ? Theme.Palette.overlayBrass : Color.clear,
+                    in: RoundedRectangle(cornerRadius: Theme.Radius.small)
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+    }
 }
 
 private enum OfficeRunSheet: String, Identifiable {
@@ -16,30 +53,20 @@ private enum OfficeRunSheet: String, Identifiable {
     case calendar
 
     var id: String { rawValue }
-
-    var officeObject: OfficeObject? {
-        switch self {
-        case .bank: return nil
-        case .computer: return .computer
-        case .folders: return .folders
-        case .phone: return .phone
-        case .newspaper: return .newspaper
-        case .calendar: return .calendar
-        }
-    }
 }
 
 /// Office-first main screen during an active run: shows the live pixel-art corporate office
 /// with live whiteboard numbers, object-triggered real game actions, a Bank button for borrowing/repaying,
-/// and a toggleable Plain list fallback (automatic at AX5).
+/// direct phase-advance dock controls, and a toggleable Plain list fallback (automatic at AX5).
 struct OfficeRunView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let controller: GameController
+    @Binding var displayMode: RunDisplayMode
     @Binding var showDashboard: Bool
 
-    @State private var displayMode: RunDisplayMode = .office
     @State private var selectedObject: OfficeObject?
     @State private var focusRequestID = 0
+    @State private var resetPanRequestID = 0
     @State private var activeSheet: OfficeRunSheet?
 
     private var effectiveMode: RunDisplayMode {
@@ -48,6 +75,30 @@ struct OfficeRunView: View {
 
     private var dashboard: DashboardModel? {
         controller.snapshot.map(DashboardModel.init)
+    }
+
+    private var financeModel: FinanceMenuModel? {
+        guard case .finance = controller.screen,
+              let legal = controller.legal,
+              let state = controller.snapshot
+        else { return nil }
+        return FinanceMenuModel(legal, state: state)
+    }
+
+    private var actionsModel: ActionsMenuModel? {
+        guard case .actions = controller.screen,
+              let legal = controller.legal,
+              let state = controller.snapshot
+        else { return nil }
+        return ActionsMenuModel(legal, state: state)
+    }
+
+    private var endFinanceRow: MenuRow? {
+        financeModel?.rows.first { $0.id == "endFinance" }
+    }
+
+    private var advanceRow: MenuRow? {
+        actionsModel?.rows.first { $0.id == "advance" }
     }
 
     private var phaseKey: String {
@@ -82,14 +133,33 @@ struct OfficeRunView: View {
                 .presentationBackground(Theme.Palette.background)
                 .tint(Theme.Palette.accent)
         }
+        .onAppear(perform: syncSummarySheet)
         .onChange(of: activeSheet) { _, newValue in
             if newValue == nil {
                 selectedObject = nil
+                resetPanRequestID += 1
+            }
+        }
+        .onChange(of: showDashboard) { _, isShowing in
+            if !isShowing {
+                selectedObject = nil
+                resetPanRequestID += 1
             }
         }
         .onChange(of: phaseKey) { _, _ in
-            activeSheet = nil
             selectedObject = nil
+            if effectiveMode == .office, case .quarterSummary = controller.screen {
+                activeSheet = .calendar
+            } else {
+                activeSheet = nil
+                resetPanRequestID += 1
+            }
+        }
+    }
+
+    private func syncSummarySheet() {
+        if effectiveMode == .office, case .quarterSummary = controller.screen {
+            activeSheet = .calendar
         }
     }
 
@@ -120,9 +190,9 @@ struct OfficeRunView: View {
                     dioramaStage
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                    runDock(stackedButtons: false)
+                    runDock(stackedButtons: dynamicTypeSize >= .xxLarge)
                         .padding(.horizontal, Theme.Spacing.l)
-                        .padding(.vertical, Theme.Spacing.ml)
+                        .padding(.vertical, dynamicTypeSize >= .xxLarge ? Theme.Spacing.m : Theme.Spacing.ml)
                         .background(Theme.Palette.dioramaCanvas)
                         .overlay(alignment: .top) {
                             Rectangle()
@@ -141,9 +211,9 @@ struct OfficeRunView: View {
             highlighted: phaseHighlight,
             focusObject: selectedObject,
             focusRequestID: focusRequestID,
+            resetPanRequestID: resetPanRequestID,
             showHints: true,
             interactive: true,
-            panMode: .free2D,
             hideHotspotsFromAccessibility: false,
             dashboard: dashboard
         ) { obj in
@@ -152,12 +222,9 @@ struct OfficeRunView: View {
     }
 
     private func runDock(stackedButtons: Bool) -> some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.ml) {
-            HStack(alignment: .center, spacing: Theme.Spacing.m) {
-                phaseHeaderView
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                modeToggle
-            }
+        VStack(alignment: .leading, spacing: dynamicTypeSize >= .xxLarge ? Theme.Spacing.m : Theme.Spacing.ml) {
+            phaseHeaderView
+                .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(phaseGuidance)
                 .font(Theme.Typography.caption)
@@ -217,7 +284,7 @@ struct OfficeRunView: View {
                     .accessibilityIdentifier("event.title")
             }
         case .finance:
-            if let l = controller.legal, let s = controller.snapshot, let m = FinanceMenuModel(l, state: s) {
+            if let m = financeModel {
                 Text(m.header)
                     .font(Theme.Typography.headlineSerif)
                     .foregroundStyle(Theme.Palette.overlayText)
@@ -225,7 +292,7 @@ struct OfficeRunView: View {
                     .accessibilityIdentifier("finance.header")
             }
         case .actions:
-            if let l = controller.legal, let s = controller.snapshot, let m = ActionsMenuModel(l, state: s) {
+            if let m = actionsModel {
                 Text(m.header)
                     .font(Theme.Typography.headlineSerif)
                     .foregroundStyle(Theme.Palette.overlayText)
@@ -250,11 +317,11 @@ struct OfficeRunView: View {
         case .event:
             return "Tap the Newspaper on the desk to read the briefing and choose your response."
         case .finance:
-            return "Tap Bank to borrow or repay, Computer for stances, Phone for retainers, Calendar to end finance."
+            return "Tap Bank to borrow or repay, Computer for stances, Phone for retainers."
         case .actions:
-            return "Tap Folders for board seats, Phone for offices and lobbying, Calendar to settle the quarter."
+            return "Tap Folders for board seats, Phone for offices and lobbying."
         case .quarterSummary:
-            return "Tap the Wall calendar to review quarter settlement results and advance."
+            return "Review quarter settlement results on the Wall calendar to advance."
         default:
             return "Tap any object in the office to act."
         }
@@ -272,16 +339,58 @@ struct OfficeRunView: View {
                 handleObjectTap(.calendar)
             }
         case .finance:
-            dockSecondaryButton("End Finance", systemImage: "calendar") {
-                handleObjectTap(.calendar)
+            if let row = endFinanceRow {
+                directPhaseActionButton(title: "End Finance", systemImage: "calendar", row: row)
             }
         case .actions:
-            dockSecondaryButton("Settle Quarter", systemImage: "calendar") {
-                handleObjectTap(.calendar)
+            if let row = advanceRow {
+                directPhaseActionButton(title: "Settle Quarter", systemImage: "calendar", row: row)
             }
         default:
             EmptyView()
         }
+    }
+
+    private func directPhaseActionButton(title: String, systemImage: String, row: MenuRow) -> some View {
+        Button {
+            if let action = row.action {
+                controller.perform(action)
+            }
+        } label: {
+            VStack(alignment: .center, spacing: Theme.Spacing.xs) {
+                HStack(spacing: Theme.Spacing.xs) {
+                    Image(systemName: systemImage)
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(row.isGreyed ? Theme.Palette.overlaySubtext : Theme.Palette.overlayBrass)
+                        .accessibilityHidden(true)
+                    Text(title)
+                        .font(Theme.Typography.headlineSerif)
+                        .foregroundStyle(row.isGreyed ? Theme.Palette.overlaySubtext : Theme.Palette.overlayText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85) // visual
+                }
+                if row.isGreyed, let why = row.reasonText {
+                    Text(why)
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.overlaySubtext)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: Theme.Metrics.minTouchHeight)
+            .padding(.horizontal, Theme.Spacing.ml)
+            .padding(.vertical, Theme.Spacing.m)
+            .background(Theme.Palette.overlaySurface, in: RoundedRectangle(cornerRadius: Theme.Radius.small))
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.Radius.small)
+                    .stroke(Theme.Palette.borderBrass.opacity(Theme.Opacity.brassHairline), lineWidth: Theme.Stroke.hairline)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(row.isGreyed)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(row.isGreyed ? "\(row.title). Unavailable: \(row.reasonText ?? "")" : row.title)
+        .accessibilityIdentifier("row.\(row.id)")
     }
 
     private func dockSecondaryButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
@@ -309,73 +418,22 @@ struct OfficeRunView: View {
         .buttonStyle(.plain)
     }
 
-    private var modeToggle: some View {
-        HStack(spacing: 0) {
-            modeToggleButton("Office", selected: displayMode == .office, id: "office.mode.office") {
-                displayMode = .office
-            }
-            modeToggleButton("Plain list", selected: displayMode == .plainList, id: "office.mode.plainList") {
-                displayMode = .plainList
-            }
-        }
-        .background(Theme.Palette.overlaySurface, in: RoundedRectangle(cornerRadius: Theme.Radius.small))
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.Radius.small)
-                .stroke(Theme.Palette.borderBrass.opacity(Theme.Opacity.brassHairline), lineWidth: Theme.Stroke.hairline)
-        )
-    }
-
-    private func modeToggleButton(_ title: String, selected: Bool, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(Theme.Typography.badge)
-                .foregroundStyle(selected ? Theme.Palette.dioramaCanvas : Theme.Palette.overlayText)
-                .padding(.horizontal, Theme.Spacing.m)
-                .padding(.vertical, Theme.Spacing.s)
-                .background(
-                    selected ? Theme.Palette.overlayBrass : Color.clear,
-                    in: RoundedRectangle(cornerRadius: Theme.Radius.small)
-                )
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(id)
-    }
-
     // MARK: Plain list fallback view (always active at AX5 or when toggled)
 
+    @ViewBuilder
     private var plainListBody: some View {
-        VStack(spacing: 0) {
-            if !dynamicTypeSize.isAccessibilitySize {
-                HStack {
-                    Text("Plain list mode")
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.textSecondary)
-                    Spacer()
-                    Button("Back to Office") {
-                        displayMode = .office
-                    }
-                    .font(Theme.Typography.badge)
-                    .foregroundStyle(Theme.Palette.brass)
-                    .accessibilityIdentifier("office.mode.office")
-                }
-                .padding(.horizontal, Theme.Spacing.l)
-                .padding(.vertical, Theme.Spacing.s)
-                .background(Theme.Palette.surfaceElevated)
-                Divider()
-                    .overlay(Theme.Palette.border)
-            }
-
+        Group {
             switch controller.screen {
             case .event:
                 if let m = controller.legal.flatMap(EventCardModel.init) {
                     EventView(controller: controller, model: m)
                 }
             case .finance:
-                if let l = controller.legal, let s = controller.snapshot, let m = FinanceMenuModel(l, state: s) {
+                if let m = financeModel {
                     FinanceView(controller: controller, model: m)
                 }
             case .actions:
-                if let l = controller.legal, let s = controller.snapshot, let m = ActionsMenuModel(l, state: s) {
+                if let m = actionsModel {
                     ActionsView(controller: controller, model: m)
                 }
             case .quarterSummary:
@@ -489,7 +547,8 @@ private struct OfficeActionSheet: View {
         if let finance = financeModel {
             menuSectionsList(
                 header: finance.header,
-                sections: finance.sections.filter { $0.title == "Credit" }
+                sections: finance.sections.filter { $0.title == "Credit" },
+                emptyMessage: "No credit actions are available right now."
             )
         } else if let dash = dashboard {
             List {
@@ -512,7 +571,8 @@ private struct OfficeActionSheet: View {
         if let finance = financeModel {
             menuSectionsList(
                 header: finance.header,
-                sections: finance.sections.filter { $0.title == "Stances" }
+                sections: finance.sections.filter { $0.title == "Stances" },
+                emptyMessage: "No firm stance actions are available right now."
             )
         } else if let dash = dashboard {
             List {
@@ -547,7 +607,8 @@ private struct OfficeActionSheet: View {
         if let actions = actionsModel {
             menuSectionsList(
                 header: actions.header,
-                sections: actions.sections.filter { $0.title == "Seats" }
+                sections: actions.sections.filter { $0.title == "Seats" },
+                emptyMessage: "No board seat actions are available right now."
             )
         } else if let dash = dashboard {
             List {
@@ -582,14 +643,16 @@ private struct OfficeActionSheet: View {
         if let finance = financeModel {
             menuSectionsList(
                 header: finance.header,
-                sections: finance.sections.filter { $0.title == "Retainers" }
+                sections: finance.sections.filter { $0.title == "Retainers" },
+                emptyMessage: "No political retainers are available right now."
             )
         } else if let actions = actionsModel {
             menuSectionsList(
                 header: actions.header,
                 sections: actions.sections.filter {
                     ["Influence", "Offices", "Powers", "Antitrust Risk"].contains($0.title)
-                }
+                },
+                emptyMessage: "No political or lobbying actions are available right now."
             )
         } else if let dash = dashboard {
             List {
@@ -671,14 +734,16 @@ private struct OfficeActionSheet: View {
         if case .quarterSummary = controller.screen, let summary = controller.summary {
             SummaryView(controller: controller, model: QuarterSummaryModel(summary))
         } else if let finance = financeModel {
-            menuSectionsList(
+            calendarPhaseList(
                 header: finance.header,
-                sections: finance.sections.filter { $0.title == "Done" }
+                dash: dashboard,
+                doneRow: finance.rows.first { $0.id == "endFinance" }
             )
         } else if let actions = actionsModel {
-            menuSectionsList(
+            calendarPhaseList(
                 header: actions.header,
-                sections: actions.sections.filter { $0.title == "Done" }
+                dash: dashboard,
+                doneRow: actions.rows.first { $0.id == "advance" }
             )
         } else if let dash = dashboard {
             List {
@@ -693,18 +758,62 @@ private struct OfficeActionSheet: View {
         }
     }
 
-    private func menuSectionsList(header: String, sections: [MenuSection]) -> some View {
+    private func calendarPhaseList(header: String, dash: DashboardModel?, doneRow: MenuRow?) -> some View {
         List {
+            if let dash {
+                Section("Quarter progress") {
+                    Text("Quarter \(dash.quarter) of \(dash.quarters) • \(dash.phase)")
+                        .font(Theme.Typography.headlineSerif)
+                    Text(header)
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.textSecondary)
+                }
+            }
+            if let row = doneRow {
+                Section("Done") {
+                    Button { tap(row) } label: {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                            Text(row.title).multilineTextAlignment(.leading)
+                            if let why = row.reasonText {
+                                Text(why)
+                                    .font(Theme.Typography.caption)
+                                    .foregroundStyle(Theme.Palette.textSecondary)
+                                    .multilineTextAlignment(.leading)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .disabled(row.isGreyed)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(row.isGreyed ? "\(row.title). Unavailable: \(row.reasonText ?? "")" : row.title)
+                    .accessibilityIdentifier("calendar.\(row.id)")
+                }
+            }
+        }
+    }
+
+    private func menuSectionsList(header: String, sections: [MenuSection], emptyMessage: String) -> some View {
+        let nonEmpty = sections.filter { !$0.rows.isEmpty }
+        return List {
             Section {
                 Text(header).font(Theme.Typography.headline)
             }
-            ForEach(sections) { sec in
-                Section(sec.title) {
-                    ForEach(sec.rows) { row in
-                        MenuRowView(row: row) { tap(row) }
-                        if row.isAvailable {
-                            ForEach(row.targets) { target in
-                                MenuRowView(row: target, indent: true) { tap(target) }
+            if nonEmpty.isEmpty {
+                Section {
+                    Text(emptyMessage)
+                        .font(Theme.Typography.subheadline)
+                        .foregroundStyle(Theme.Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                ForEach(nonEmpty) { sec in
+                    Section(sec.title) {
+                        ForEach(sec.rows) { row in
+                            MenuRowView(row: row) { tap(row) }
+                            if row.isAvailable {
+                                ForEach(row.targets) { target in
+                                    MenuRowView(row: target, indent: true) { tap(target) }
+                                }
                             }
                         }
                     }

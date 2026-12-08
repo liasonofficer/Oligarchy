@@ -1,171 +1,27 @@
 import PlutocracyCore
 import SwiftUI
 
-private enum DashboardDisplayMode: String, CaseIterable, Identifiable {
-    case office = "Office"
-    case plainList = "Plain list"
-    var id: String { rawValue }
-}
-
-private enum DashboardAnchor: Hashable {
-    case quarter
-    case balanceSheet
-    case risk
-    case activeEffects
-    case firms
-    case offices
-}
-
 struct DashboardView: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
     let model: DashboardModel
 
-    @State private var displayMode: DashboardDisplayMode = .office
-    @State private var selectedObject: OfficeObject?
-    @State private var focusRequestID = 0
-    @State private var showStancesSheet = false
-
-    private var effectiveMode: DashboardDisplayMode {
-        dynamicTypeSize.isAccessibilitySize ? .plainList : displayMode
-    }
-
-    /// Highlights the most relevant object for the current phase.
-    private var phaseObject: OfficeObject {
-        OfficeObject.highlighted(for: model.phaseKey)
-    }
-
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-                    if !dynamicTypeSize.isAccessibilitySize {
-                        Picker("View mode", selection: $displayMode) {
-                            ForEach(DashboardDisplayMode.allCases) { mode in
-                                Text(mode.rawValue).tag(mode)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+                quarterHeaderCard
 
-                    if effectiveMode == .office {
-                        officeDioramaCard { obj in
-                            handleSelection(obj, proxy: proxy)
-                        }
-                    }
+                positionSection
 
-                    quarterHeaderCard
-                        .id(DashboardAnchor.quarter)
+                riskSection
 
-                    positionSection
-                        .id(DashboardAnchor.balanceSheet)
+                activeEffectsSection
 
-                    riskSection
-                        .id(DashboardAnchor.risk)
+                firmsSection
 
-                    activeEffectsSection
-                        .id(DashboardAnchor.activeEffects)
-
-                    firmsSection
-                        .id(DashboardAnchor.firms)
-
-                    officesSection
-                        .id(DashboardAnchor.offices)
-                }
-                .padding(Theme.Spacing.l)
+                officesSection
             }
-            .background(Theme.Palette.background.ignoresSafeArea())
-            .sheet(isPresented: $showStancesSheet) {
-                FirmStancesSheet(firms: model.firms)
-            }
+            .padding(Theme.Spacing.l)
         }
-    }
-
-    // MARK: Interactive isometric office + object bar
-
-    private func officeDioramaCard(onSelect: @escaping (OfficeObject) -> Void) -> some View {
-        let dioramaHeight = verticalSizeClass == .compact
-            ? Theme.Metrics.dioramaDashboardLandscape
-            : Theme.Metrics.dioramaDashboardPortrait
-
-        return VStack(spacing: 0) {
-            OfficeDioramaView(
-                selected: selectedObject,
-                highlighted: phaseObject,
-                focusObject: selectedObject,
-                focusRequestID: focusRequestID,
-                showHints: false,
-                interactive: true,
-                panMode: .horizontalScroll,
-                hideHotspotsFromAccessibility: true,
-                dashboard: model,
-                onSelect: onSelect
-            )
-            .frame(height: dioramaHeight)
-
-            Rectangle()
-                .fill(Theme.Palette.borderBrass.opacity(Theme.Opacity.brassHairline))
-                .frame(height: Theme.Stroke.hairline)
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Theme.Spacing.m) {
-                    ForEach(OfficeObject.allCases) { obj in
-                        let isSelected = selectedObject == obj
-                        Button {
-                            onSelect(obj)
-                        } label: {
-                            HStack(spacing: Theme.Spacing.xs) {
-                                Image(systemName: obj.systemImage)
-                                    .font(Theme.Typography.caption)
-                                    .foregroundStyle(isSelected ? Theme.Palette.accentForeground : Theme.Palette.brass)
-                                    .accessibilityHidden(true)
-                                Text(obj.title)
-                                    .font(Theme.Typography.badge)
-                                    .foregroundStyle(isSelected ? Theme.Palette.accentForeground : Theme.Palette.textPrimary)
-                            }
-                            .padding(.horizontal, Theme.Spacing.ml)
-                            .padding(.vertical, Theme.Spacing.m)
-                            .background(
-                                isSelected ? Theme.Palette.accent : Theme.Palette.surfaceElevated,
-                                in: RoundedRectangle(cornerRadius: Theme.Radius.small)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: Theme.Radius.small)
-                                    .stroke(
-                                        isSelected ? Theme.Palette.brass : Theme.Palette.border,
-                                        lineWidth: Theme.Stroke.hairline
-                                    )
-                            )
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("\(obj.title). \(obj.subtitle)")
-                    }
-                }
-                .padding(.horizontal, Theme.Spacing.ml)
-                .padding(.vertical, Theme.Spacing.m)
-            }
-            .background(Theme.Palette.surface)
-        }
-        .ledgerCard()
-    }
-
-    private func handleSelection(_ obj: OfficeObject, proxy: ScrollViewProxy) {
-        selectedObject = obj
-        focusRequestID += 1
-        switch obj {
-        case .whiteboard:
-            withAnimation { proxy.scrollTo(DashboardAnchor.balanceSheet, anchor: .top) }
-        case .computer:
-            showStancesSheet = true
-        case .folders:
-            withAnimation { proxy.scrollTo(DashboardAnchor.firms, anchor: .top) }
-        case .phone:
-            withAnimation { proxy.scrollTo(DashboardAnchor.offices, anchor: .top) }
-        case .newspaper:
-            withAnimation { proxy.scrollTo(DashboardAnchor.activeEffects, anchor: .top) }
-        case .calendar:
-            withAnimation { proxy.scrollTo(DashboardAnchor.quarter, anchor: .top) }
-        }
+        .background(Theme.Palette.background.ignoresSafeArea())
     }
 
     // MARK: Quarter header
@@ -468,47 +324,6 @@ private struct SeatPips: View {
                     .frame(width: Theme.Metrics.seatPip, height: Theme.Metrics.seatPip)
             }
         }
-    }
-}
-
-/// Quick live firm-stance view opened when tapping the Computer on the office desk.
-private struct FirmStancesSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let firms: [FirmRowModel]
-
-    var body: some View {
-        NavigationStack {
-            List(firms) { firm in
-                HStack {
-                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                        Text(firm.name)
-                            .font(Theme.Typography.headlineSerif)
-                        Text("\(firm.status) • seats \(firm.seatsText)")
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(Theme.Palette.textSecondary)
-                    }
-                    Spacer()
-                    Text(firm.stance)
-                        .font(Theme.Typography.badge)
-                        .foregroundStyle(Theme.Palette.accent)
-                        .padding(.horizontal, Theme.Spacing.m)
-                        .padding(.vertical, Theme.Spacing.xs)
-                        .background(
-                            Theme.Palette.accent.opacity(Theme.Opacity.badgeFill),
-                            in: RoundedRectangle(cornerRadius: Theme.Radius.small)
-                        )
-                }
-                .accessibilityElement(children: .combine)
-            }
-            .navigationTitle("Firm stances")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
-        .presentationDetents([.medium])
     }
 }
 

@@ -26,8 +26,17 @@ struct RootView: View {
 
 /// Status strip on top (tap for the full dashboard sheet), with the interactive office below.
 struct RunScaffold: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage("plutocracy.runDisplayMode") private var storedMode = RunDisplayMode.office.rawValue
     let controller: GameController
     @State private var showDashboard = false
+
+    private var displayModeBinding: Binding<RunDisplayMode> {
+        Binding(
+            get: { RunDisplayMode(rawValue: storedMode) ?? .office },
+            set: { storedMode = $0.rawValue }
+        )
+    }
 
     var body: some View {
         NavigationStack {
@@ -35,7 +44,7 @@ struct RunScaffold: View {
                 if let s = controller.snapshot {
                     StatusStrip(model: DashboardModel(s), showDashboard: $showDashboard)
                 }
-                OfficeRunView(controller: controller, showDashboard: $showDashboard)
+                OfficeRunView(controller: controller, displayMode: displayModeBinding, showDashboard: $showDashboard)
             }
             .background(Theme.Palette.dioramaCanvas.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
@@ -46,21 +55,16 @@ struct RunScaffold: View {
                 if let s = controller.snapshot {
                     let dash = DashboardModel(s)
                     ToolbarItem(placement: .topBarLeading) {
-                        Button { showDashboard = true } label: {
-                            Text("Q\(dash.quarter)/\(dash.quarters) \(dash.phase)")
-                                .font(Theme.Typography.badge)
-                                .foregroundStyle(Theme.Palette.overlayBrass)
-                        }
-                        .accessibilityHint("Opens the full dashboard")
+                        Text("Q\(dash.quarter)/\(dash.quarters) \(dash.phase)")
+                            .font(Theme.Typography.badge)
+                            .foregroundStyle(Theme.Palette.overlayBrass)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
                     }
+                }
+                if !dynamicTypeSize.isAccessibilitySize {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button { showDashboard = true } label: {
-                            Label("Dashboard", systemImage: "chevron.down")
-                                .labelStyle(.titleAndIcon)
-                                .font(Theme.Typography.badge)
-                                .foregroundStyle(Theme.Palette.overlayBrass)
-                        }
-                        .accessibilityHint("Opens the full dashboard")
+                        OfficeModeToggle(mode: displayModeBinding)
                     }
                 }
             }

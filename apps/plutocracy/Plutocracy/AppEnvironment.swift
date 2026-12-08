@@ -20,7 +20,10 @@ final class AppEnvironment {
 
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("-uiTestResetStore") { try? fm.removeItem(at: base) }
+        if args.contains("-uiTestResetStore") {
+            try? fm.removeItem(at: base)
+            UserDefaults.standard.removeObject(forKey: "plutocracy.runDisplayMode")
+        }
         #endif
 
         prepareDirectory(base)

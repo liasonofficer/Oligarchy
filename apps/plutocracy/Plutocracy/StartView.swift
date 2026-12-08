@@ -11,13 +11,14 @@ struct StartView: View {
     @State private var selectedObject: OfficeObject?
     @State private var activeBriefing: OfficeObject?
     @State private var focusRequestID = 0
+    @State private var resetPanRequestID = 0
     @State private var hasSave = false
     @State private var runCount = 0
 
     var body: some View {
         NavigationStack {
             Group {
-                if dynamicTypeSize.isAccessibilitySize {
+                if dynamicTypeSize >= .xxxLarge {
                     accessibleLayout
                 } else {
                     GeometryReader { geo in
@@ -34,6 +35,12 @@ struct StartView: View {
             .toolbarColorScheme(.dark, for: .navigationBar)
             .sheet(isPresented: $showHowTo) { HowToPlayView() }
             .sheet(item: $activeBriefing) { obj in OfficeObjectBriefingSheet(object: obj) }
+            .onChange(of: activeBriefing) { _, newValue in
+                if newValue == nil {
+                    selectedObject = nil
+                    resetPanRequestID += 1
+                }
+            }
             .onAppear(perform: refresh)
         }
         .tint(Theme.Palette.accent)
@@ -47,6 +54,7 @@ struct StartView: View {
                 selected: selectedObject,
                 focusObject: selectedObject,
                 focusRequestID: focusRequestID,
+                resetPanRequestID: resetPanRequestID,
                 showHints: true,
                 interactive: true
             ) { obj in
@@ -95,6 +103,7 @@ struct StartView: View {
                 selected: selectedObject,
                 focusObject: selectedObject,
                 focusRequestID: focusRequestID,
+                resetPanRequestID: resetPanRequestID,
                 showHints: true,
                 interactive: true
             ) { obj in

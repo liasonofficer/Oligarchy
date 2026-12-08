@@ -25,13 +25,13 @@ struct MenuRowView: View {
     }
 }
 
-/// Four numbers in a row, or a 2x2 grid at accessibility sizes (capped there so the strip leaves room for the screen).
+/// Four numbers in a row, or a 2x2 grid at XXXL and accessibility sizes so nothing clips on small screens.
 struct StripGrid<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var size
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        if size.isAccessibilitySize {
+        if size >= .xxLarge {
             LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
                       alignment: .leading, spacing: 4, content: content)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -52,21 +52,29 @@ struct StatusStrip: View {
 
     var body: some View {
         Button { showDashboard = true } label: {
-            StripGrid {
-                Text("Cash \(model.cashText)")
-                    .foregroundStyle(Theme.Palette.overlayText)
-                    .accessibilityLabel(model.labels.cash)
-                Text("Debt \(model.debtText)")
-                    .foregroundStyle(model.debt > 0 ? Theme.Palette.overlayHeatMid : Theme.Palette.overlaySubtext)
-                    .accessibilityLabel(model.labels.debt)
-                Text("Risk \(model.heat)")
-                    .foregroundStyle(riskColor)
-                    .accessibilityLabel(model.labels.heat)
-                Text("Inf \(model.influence)")
+            HStack(alignment: .center, spacing: Theme.Spacing.m) {
+                StripGrid {
+                    Text("Cash \(model.cashText)")
+                        .foregroundStyle(Theme.Palette.overlayText)
+                        .accessibilityLabel(model.labels.cash)
+                    Text("Debt \(model.debtText)")
+                        .foregroundStyle(model.debt > 0 ? Theme.Palette.overlayHeatMid : Theme.Palette.overlaySubtext)
+                        .accessibilityLabel(model.labels.debt)
+                    Text("Risk \(model.heat)")
+                        .foregroundStyle(riskColor)
+                        .accessibilityLabel(model.labels.heat)
+                    Text("Inf \(model.influence)")
+                        .foregroundStyle(Theme.Palette.overlayBrass)
+                        .accessibilityLabel(model.labels.influence)
+                }
+                .font(Theme.Typography.numberSmall)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image(systemName: "chevron.down")
+                    .font(Theme.Typography.caption)
                     .foregroundStyle(Theme.Palette.overlayBrass)
-                    .accessibilityLabel(model.labels.influence)
+                    .accessibilityHidden(true)
             }
-            .font(Theme.Typography.numberSmall)
             .padding(.horizontal, Theme.Spacing.l)
             .padding(.vertical, Theme.Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)

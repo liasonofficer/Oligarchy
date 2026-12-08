@@ -69,23 +69,15 @@ enum OfficeObject: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Controls how the office diorama pans inside its container.
-/// `.free2D` allows full 2D hold-and-drag panning (Start & main run office).
-/// `.horizontalScroll` uses a native horizontal ScrollView so vertical Dashboard scrolling is never blocked.
-enum OfficePanMode {
-    case free2D
-    case horizontalScroll
-}
-
 /// Interactive pixel-art isometric office viewport.
 struct OfficeDioramaView: View {
     var selected: OfficeObject?
     var highlighted: OfficeObject?
     var focusObject: OfficeObject?
     var focusRequestID: Int = 0
+    var resetPanRequestID: Int = 0
     var showHints: Bool = true
     var interactive: Bool = true
-    var panMode: OfficePanMode = .free2D
     var hideHotspotsFromAccessibility: Bool = false
     var dashboard: DashboardModel? = nil
     var onSelect: ((OfficeObject) -> Void)?
@@ -96,25 +88,18 @@ struct OfficeDioramaView: View {
 
     var body: some View {
         GeometryReader { geo in
-            switch panMode {
-            case .free2D:
-                free2DBody(in: geo.size)
-            case .horizontalScroll:
-                horizontalScrollBody(in: geo.size)
-            }
+            dioramaBody(in: geo.size)
         }
     }
 
-    // MARK: Free 2D panning mode (Start & main Run office)
-
-    private func free2DBody(in viewport: CGSize) -> some View {
+    private func dioramaBody(in viewport: CGSize) -> some View {
         let isLandscape = viewport.width > viewport.height
         let dioramaSize = computeDioramaSize(for: viewport, isLandscape: isLandscape)
-        // Center initially at x = 0.62, y = 0.43 so all 6 objects (Folders at 0.34 through Calendar at 0.92)
-        // sit clearly inside the viewport on first launch without dragging.
+        // Center initially at x = 0.62, y = 0.41 so all 6 objects (Folders at 0.34 through Calendar at 0.92)
+        // sit clearly inside the viewport at rest without dragging.
         let restOffset = CGSize(
             width: (0.50 - 0.62) * dioramaSize, // layout
-            height: (0.50 - 0.43) * dioramaSize // layout
+            height: (0.50 - 0.41) * dioramaSize // layout
         )
         let panLimitX = max(0, (dioramaSize - viewport.width) * 0.5 + Theme.Spacing.l)
         let panLimitY = max(0, (dioramaSize - viewport.height) * 0.5 + Theme.Spacing.l)
@@ -164,6 +149,11 @@ struct OfficeDioramaView: View {
         }
         .onChange(of: focusRequestID) { _, _ in
             guard let target = focusObject else { return }
+            let targetFrame = rawHotspotFrame(for: target, dioramaSize: dioramaSize, imageOrigin: imageOrigin)
+            // Keep the room steady if the tapped object is already fully visible inside the viewport.
+            guard !viewportRect.insetBy(dx: Theme.Spacing.m, dy: Theme.Spacing.m).contains(targetFrame) else {
+                return
+            }
             let desiredTotal = clampedOffset(
                 CGSize(
                     width: (0.50 - target.normalizedRect.midX) * dioramaSize, // layout
@@ -180,77 +170,24 @@ struct OfficeDioramaView: View {
                 hasPanned = true
             }
         }
-    }
-
-    // MARK: Horizontal scroll mode (Dashboard card; preserves vertical ScrollView scrolling)
-
-    private func horizontalScrollBody(in viewport: CGSize) -> some View {
-        let dioramaSize = min(viewport.height * 1.98, 440) // layout
-        let contentWidth = max(viewport.width, dioramaSize)
-        let imageX = (contentWidth - dioramaSize) * 0.5 // layout
-        // Align y = 0.145 near the top edge so the full live whiteboard and all desk props fit in both 250pt and 155pt heights.
-        let imageY = -0.145 * dioramaSize // layout
-        let clipRect = CGRect(x: 0, y: 0, width: contentWidth, height: viewport.height)
-
-        return ZStack(alignment: .topLeading) {
-            Theme.Palette.dioramaCanvas
-
-            ScrollViewReader { scrollProxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    ZStack(alignment: .topLeading) {
-                        Color.clear
-                            .frame(width: contentWidth, height: viewport.height)
-
-                        officeSceneLayer(dioramaSize: dioramaSize)
-                            .position(
-                                x: imageX + dioramaSize * 0.5, // layout
-                                y: imageY + dioramaSize * 0.5 // layout
-                            )
-
-                        // Anchor markers for programmatic horizontal reveal on button tap.
-                        ForEach(OfficeObject.allCases) { obj in
-                            Color.clear
-                                .frame(width: 1, height: 1) // layout
-                                .id(obj)
-                                .position(
-                                    x: imageX + obj.normalizedRect.midX * dioramaSize, // layout
-                                    y: viewport.height * 0.5 // layout
-                                )
-                                .accessibilityHidden(true)
-                        }
-
-                        if interactive {
-                            hotspotOverlay(
-                                dioramaSize: dioramaSize,
-                                imageOrigin: CGPoint(x: imageX, y: imageY),
-                                clipRect: clipRect
-                            )
-                        }
-                    }
-                    .frame(width: contentWidth, height: viewport.height)
-                    .clipped()
-                }
-                .onChange(of: focusRequestID) { _, _ in
-                    guard let target = focusObject else { return }
-                    withAnimation(.easeInOut(duration: 0.25)) { // visual
-                        scrollProxy.scrollTo(target, anchor: .center)
-                    }
-                }
+        .onChange(of: resetPanRequestID) { _, _ in
+            guard panOffset != .zero else { return }
+            withAnimation(.easeOut(duration: 0.2)) { // visual
+                panOffset = .zero
             }
         }
-        .frame(width: viewport.width, height: viewport.height)
-        .clipped()
     }
 
     // MARK: Shared pixel-art + live whiteboard telemetry layer
 
     private func officeSceneLayer(dioramaSize: CGFloat) -> some View { // layout
         ZStack(alignment: .topLeading) {
-            Image(Theme.Art.officeTier2)
+            Image(decorative: Theme.Art.officeTier2)
                 .interpolation(.none)
                 .resizable()
                 .scaledToFit()
                 .frame(width: dioramaSize, height: dioramaSize)
+                .accessibilityHidden(true)
 
             if let dashboard {
                 WhiteboardTelemetryOverlay(model: dashboard, dioramaSize: dioramaSize)
@@ -259,7 +196,7 @@ struct OfficeDioramaView: View {
         .frame(width: dioramaSize, height: dioramaSize)
     }
 
-    // MARK: Viewport-clipped hotspot buttons
+    // MARK: Viewport-clipped hotspots + VoiceOver access for offscreen objects
 
     @ViewBuilder
     private func hotspotOverlay(
@@ -282,6 +219,22 @@ struct OfficeDioramaView: View {
         }
     }
 
+    private func rawHotspotFrame(
+        for object: OfficeObject,
+        dioramaSize: CGFloat, // layout
+        imageOrigin: CGPoint
+    ) -> CGRect {
+        let rect = object.normalizedRect
+        let rawWidth = max(Theme.Metrics.minTouchHeight, rect.width * dioramaSize)
+        let rawHeight = max(Theme.Metrics.minTouchHeight, rect.height * dioramaSize)
+        return CGRect(
+            x: imageOrigin.x + rect.midX * dioramaSize - rawWidth * 0.5, // layout
+            y: imageOrigin.y + rect.midY * dioramaSize - rawHeight * 0.5, // layout
+            width: rawWidth,
+            height: rawHeight
+        )
+    }
+
     @ViewBuilder
     private func hotspotButton(
         for object: OfficeObject,
@@ -289,15 +242,7 @@ struct OfficeDioramaView: View {
         imageOrigin: CGPoint,
         clipRect: CGRect
     ) -> some View {
-        let rect = object.normalizedRect
-        let rawWidth = max(Theme.Metrics.minTouchHeight, rect.width * dioramaSize)
-        let rawHeight = max(Theme.Metrics.minTouchHeight, rect.height * dioramaSize)
-        let rawFrame = CGRect(
-            x: imageOrigin.x + rect.midX * dioramaSize - rawWidth * 0.5, // layout
-            y: imageOrigin.y + rect.midY * dioramaSize - rawHeight * 0.5, // layout
-            width: rawWidth,
-            height: rawHeight
-        )
+        let rawFrame = rawHotspotFrame(for: object, dioramaSize: dioramaSize, imageOrigin: imageOrigin)
         let visibleFrame = rawFrame.intersection(clipRect)
 
         if !visibleFrame.isNull && visibleFrame.width >= 14 && visibleFrame.height >= 14 { // layout
@@ -335,6 +280,20 @@ struct OfficeDioramaView: View {
             .accessibilityHint(hideHotspotsFromAccessibility ? "" : "Opens \(object.title)")
             .accessibilityIdentifier("office.object.\(object.rawValue)")
             .accessibilityHidden(hideHotspotsFromAccessibility)
+        } else if !hideHotspotsFromAccessibility {
+            // Keep panned-offscreen objects reachable by VoiceOver without accepting sighted taps outside clipRect.
+            Button {
+                onSelect?(object)
+            } label: {
+                Color.clear
+                    .frame(width: 1, height: 1) // layout
+            }
+            .buttonStyle(.plain)
+            .allowsHitTesting(false)
+            .position(x: clipRect.midX, y: clipRect.midY)
+            .accessibilityLabel("\(object.title). \(object.subtitle)")
+            .accessibilityHint("Opens \(object.title)")
+            .accessibilityIdentifier("office.object.\(object.rawValue)")
         }
     }
 
@@ -422,7 +381,7 @@ struct OfficeDioramaView: View {
 
     private func computeDioramaSize(for viewport: CGSize, isLandscape: Bool) -> CGFloat { // layout
         if isLandscape {
-            return max(viewport.width * 0.66, viewport.height * 1.24) // layout
+            return min(viewport.width * 1.22, viewport.height * 1.78) // layout
         } else {
             return min(max(viewport.width * 1.46, viewport.height * 0.56), viewport.width * 1.54) // layout
         }
@@ -484,6 +443,7 @@ private struct WhiteboardTelemetryOverlay: View {
                 firmRow(nextTwo)
             }
         }
+        .dynamicTypeSize(.medium)
         .padding(.horizontal, Theme.Spacing.s)
         .padding(.vertical, Theme.Spacing.xs)
         .frame(width: boardWidth, height: boardHeight, alignment: .topLeading)
